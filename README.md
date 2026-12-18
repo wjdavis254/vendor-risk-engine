@@ -8,7 +8,7 @@ This repository holds the core engine and the workstation package. An Azure Func
 
 ## Status
 
-Phase 2, milestone 1: package skeleton, schema validation, tiering, and `vra new`.
+Phase 2, milestone 2 done: scoring ported from the v1.2 workbook (`vra score`), matching all 5 pilots on score, coverage, band, residual risk, recommendation and every domain score.
 
 ## Install for development
 
@@ -23,6 +23,7 @@ pytest
 vra new "Vendor name" --service "What we use it for" --domain example.com \
     --data 2 --access 1 --criticality 2 --regulatory 1 --replaceability 1 --location 0
 vra validate assessments/Vendor name/record.json --draft
+vra score assessments/Vendor name/record.json --write
 ```
 
 Tier rules (method v1.2): Critical if the total is 14 or more, regulatory is 3, or data is 3 with government data. High if the total is 10 or more, or data, access or location is 3. Moderate if the total is 6 or more. Otherwise Low.

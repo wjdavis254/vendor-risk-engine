@@ -26,6 +26,25 @@ def _new(a: argparse.Namespace) -> int:
     return 0
 
 
+def _score(a: argparse.Namespace) -> int:
+    from .scoring import Settings, score
+    path = Path(a.path)
+    rec = record.load(path)
+    settings = Settings()
+    r = score(rec, settings)
+    print(f"Score {r.raw} raw, {r.capped} after cap, coverage {r.coverage:.0%}, band {r.band}, "
+          f"residual {r.residual_risk}. Recommendation: {r.recommendation}")
+    if a.write:
+        if r.recommendation == "Not enough data":
+            print("Not written: the record has no tier or no tested answers.", file=sys.stderr)
+            return 1
+        rec["score"] = r.score_object(settings)
+        rec["recommendation"] = r.recommendation
+        record.save(rec, path)
+        print(f"Written to {path}")
+    return 0
+
+
 def _validate(a: argparse.Namespace) -> int:
     errs = record.errors(record.load(Path(a.path)), draft=a.draft)
     if errs:
@@ -50,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--government-data", action="store_true")
     n.add_argument("--out", help="output path (default assessments/<vendor>/record.json)")
     n.set_defaults(func=_new)
+
+    s = sub.add_parser("score", help="score a record (method v1.2)")
+    s.add_argument("path")
+    s.add_argument("--write", action="store_true", help="save score and recommendation into the record")
+    s.set_defaults(func=_score)
 
     v = sub.add_parser("validate", help="check a record against schema 1.2.0")
     v.add_argument("path")

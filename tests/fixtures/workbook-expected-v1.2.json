@@ -1,0 +1,512 @@
+{
+ "deepseek": {
+  "domains": [
+   {
+    "domain": "Governance and security program",
+    "score": 20,
+    "coverage": 0.25
+   },
+   {
+    "domain": "Their own supply chain (fourth parties)",
+    "score": 0,
+    "coverage": 0.214285714285714
+   },
+   {
+    "domain": "Asset and data inventory",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Risk and vulnerability management",
+    "score": 25,
+    "coverage": 0.235294117647059
+   },
+   {
+    "domain": "Identity, access, and MFA",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Staff awareness and training",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Personnel security",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Data protection and encryption",
+    "score": 28,
+    "coverage": 0.380952380952381
+   },
+   {
+    "domain": "Secure configuration and development",
+    "score": 0,
+    "coverage": 0.111111111111111
+   },
+   {
+    "domain": "Network and infrastructure security",
+    "score": 28,
+    "coverage": 0.545454545454545
+   },
+   {
+    "domain": "Endpoint and malware protection",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Resilience and backups",
+    "score": 0,
+    "coverage": 0.166666666666667
+   },
+   {
+    "domain": "Logging and monitoring",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Incident response and breach notice",
+    "score": 0,
+    "coverage": 0.294117647058824
+   },
+   {
+    "domain": "Recovery and business continuity",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Privacy and data location",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Financial health and legal standing",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Outside-in recon",
+    "score": 36,
+    "coverage": 1
+   }
+  ],
+  "raw": 22,
+  "coverage": 0.201754385964912,
+  "capped": 22,
+  "band": "Poor",
+  "residual": "High",
+  "key_contradicted": 0,
+  "recommendation": "Reject: prohibited party",
+  "not_tested": 143
+ },
+ "dreamhost": {
+  "domains": [
+   {
+    "domain": "Governance and security program",
+    "score": 35,
+    "coverage": 0.714285714285714
+   },
+   {
+    "domain": "Their own supply chain (fourth parties)",
+    "score": 70,
+    "coverage": 1
+   },
+   {
+    "domain": "Asset and data inventory",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Risk and vulnerability management",
+    "score": 35,
+    "coverage": 1
+   },
+   {
+    "domain": "Identity, access, and MFA",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Staff awareness and training",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Personnel security",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Data protection and encryption",
+    "score": 35,
+    "coverage": 1
+   },
+   {
+    "domain": "Secure configuration and development",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Network and infrastructure security",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Endpoint and malware protection",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Resilience and backups",
+    "score": 35,
+    "coverage": 1
+   },
+   {
+    "domain": "Logging and monitoring",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Incident response and breach notice",
+    "score": 35,
+    "coverage": 1
+   },
+   {
+    "domain": "Recovery and business continuity",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Privacy and data location",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Financial health and legal standing",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Outside-in recon",
+    "score": 38,
+    "coverage": 1
+   }
+  ],
+  "raw": 39,
+  "coverage": 0.871794871794872,
+  "capped": 39,
+  "band": "Poor",
+  "residual": "Moderate",
+  "key_contradicted": 0,
+  "recommendation": "Approve with conditions",
+  "not_tested": 2
+ },
+ "godaddy": {
+  "domains": [
+   {
+    "domain": "Governance and security program",
+    "score": 81,
+    "coverage": 0.818181818181818
+   },
+   {
+    "domain": "Their own supply chain (fourth parties)",
+    "score": 38,
+    "coverage": 1
+   },
+   {
+    "domain": "Asset and data inventory",
+    "score": 35,
+    "coverage": 0.333333333333333
+   },
+   {
+    "domain": "Risk and vulnerability management",
+    "score": 54,
+    "coverage": 0.777777777777778
+   },
+   {
+    "domain": "Identity, access, and MFA",
+    "score": 45,
+    "coverage": 0.538461538461538
+   },
+   {
+    "domain": "Staff awareness and training",
+    "score": 35,
+    "coverage": 0.5
+   },
+   {
+    "domain": "Personnel security",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Data protection and encryption",
+    "score": 35,
+    "coverage": 0.666666666666667
+   },
+   {
+    "domain": "Secure configuration and development",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Network and infrastructure security",
+    "score": 43,
+    "coverage": 0.666666666666667
+   },
+   {
+    "domain": "Endpoint and malware protection",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Resilience and backups",
+    "score": 20,
+    "coverage": 0.714285714285714
+   },
+   {
+    "domain": "Logging and monitoring",
+    "score": 52,
+    "coverage": 0.666666666666667
+   },
+   {
+    "domain": "Incident response and breach notice",
+    "score": 35,
+    "coverage": 0.777777777777778
+   },
+   {
+    "domain": "Recovery and business continuity",
+    "score": 35,
+    "coverage": 0.333333333333333
+   },
+   {
+    "domain": "Privacy and data location",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Financial health and legal standing",
+    "score": null,
+    "coverage": null
+   },
+   {
+    "domain": "Outside-in recon",
+    "score": 56,
+    "coverage": 1
+   }
+  ],
+  "raw": 47,
+  "coverage": 0.619834710743802,
+  "capped": 47,
+  "band": "Weak",
+  "residual": "Moderate",
+  "key_contradicted": 0,
+  "recommendation": "Approve with conditions",
+  "not_tested": 23
+ },
+ "kaspersky": {
+  "domains": [
+   {
+    "domain": "Governance and security program",
+    "score": 55,
+    "coverage": 0.5
+   },
+   {
+    "domain": "Their own supply chain (fourth parties)",
+    "score": 25,
+    "coverage": 0.0714285714285714
+   },
+   {
+    "domain": "Asset and data inventory",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Risk and vulnerability management",
+    "score": 60,
+    "coverage": 0.235294117647059
+   },
+   {
+    "domain": "Identity, access, and MFA",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Staff awareness and training",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Personnel security",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Data protection and encryption",
+    "score": 38,
+    "coverage": 0.285714285714286
+   },
+   {
+    "domain": "Secure configuration and development",
+    "score": 63,
+    "coverage": 0.277777777777778
+   },
+   {
+    "domain": "Network and infrastructure security",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Endpoint and malware protection",
+    "score": 100,
+    "coverage": 0.125
+   },
+   {
+    "domain": "Resilience and backups",
+    "score": 0,
+    "coverage": 0.166666666666667
+   },
+   {
+    "domain": "Logging and monitoring",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Incident response and breach notice",
+    "score": 35,
+    "coverage": 0.117647058823529
+   },
+   {
+    "domain": "Recovery and business continuity",
+    "score": null,
+    "coverage": 0
+   },
+   {
+    "domain": "Privacy and data location",
+    "score": 35,
+    "coverage": 0.2
+   },
+   {
+    "domain": "Financial health and legal standing",
+    "score": 12,
+    "coverage": 0.75
+   },
+   {
+    "domain": "Outside-in recon",
+    "score": 60,
+    "coverage": 1
+   }
+  ],
+  "raw": 49,
+  "coverage": 0.201754385964912,
+  "capped": 49,
+  "band": "Weak",
+  "residual": "High",
+  "key_contradicted": 0,
+  "recommendation": "Reject: prohibited party",
+  "not_tested": 137
+ },
+ "microsoft365": {
+  "domains": [
+   {
+    "domain": "Governance and security program",
+    "score": 78,
+    "coverage": 0.8
+   },
+   {
+    "domain": "Their own supply chain (fourth parties)",
+    "score": 68,
+    "coverage": 0.642857142857143
+   },
+   {
+    "domain": "Asset and data inventory",
+    "score": 62,
+    "coverage": 0.636363636363636
+   },
+   {
+    "domain": "Risk and vulnerability management",
+    "score": 67,
+    "coverage": 0.823529411764706
+   },
+   {
+    "domain": "Identity, access, and MFA",
+    "score": 54,
+    "coverage": 0.956521739130435
+   },
+   {
+    "domain": "Staff awareness and training",
+    "score": 43,
+    "coverage": 0.571428571428571
+   },
+   {
+    "domain": "Personnel security",
+    "score": 57,
+    "coverage": 0.6
+   },
+   {
+    "domain": "Data protection and encryption",
+    "score": 57,
+    "coverage": 0.80952380952381
+   },
+   {
+    "domain": "Secure configuration and development",
+    "score": 74,
+    "coverage": 0.611111111111111
+   },
+   {
+    "domain": "Network and infrastructure security",
+    "score": 75,
+    "coverage": 0.727272727272727
+   },
+   {
+    "domain": "Endpoint and malware protection",
+    "score": 68,
+    "coverage": 0.625
+   },
+   {
+    "domain": "Resilience and backups",
+    "score": 38,
+    "coverage": 0.833333333333333
+   },
+   {
+    "domain": "Logging and monitoring",
+    "score": 71,
+    "coverage": 0.615384615384615
+   },
+   {
+    "domain": "Incident response and breach notice",
+    "score": 71,
+    "coverage": 0.647058823529412
+   },
+   {
+    "domain": "Recovery and business continuity",
+    "score": 73,
+    "coverage": 0.636363636363636
+   },
+   {
+    "domain": "Privacy and data location",
+    "score": 70,
+    "coverage": 1
+   },
+   {
+    "domain": "Financial health and legal standing",
+    "score": 52,
+    "coverage": 1
+   },
+   {
+    "domain": "Outside-in recon",
+    "score": 64,
+    "coverage": 1
+   }
+  ],
+  "raw": 64,
+  "coverage": 0.754385964912281,
+  "capped": 64,
+  "band": "Adequate",
+  "residual": "Moderate",
+  "key_contradicted": 0,
+  "recommendation": "Approve with conditions",
+  "not_tested": 50
+ }
+}
