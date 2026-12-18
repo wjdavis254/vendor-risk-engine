@@ -38,7 +38,8 @@ HEADERS = {
     "frame protection": lambda h: "x-frame-options" in h or "frame-ancestors" in h.get("content-security-policy", ""),
     "nosniff": lambda h: "nosniff" in h.get("x-content-type-options", "").lower(),
     "referrer policy": lambda h: "referrer-policy" in h,
-    "content security policy": lambda h: "content-security-policy" in h,
+    # an enforced policy that restricts scripts; frame-ancestors alone or report-only does not count
+    "content security policy": lambda h: bool(re.search(r"(default|script)-src", h.get("content-security-policy", ""))),
 }
 AUDIT_WORDS = {               # trust center text -> document type (schema evidence types)
     "SOC 2 Type II": r"SOC\s*2\s*(Type\s*(II|2)\b)",
@@ -117,6 +118,19 @@ class Net:
 def _name(rdn) -> str:
     d = {k: v for part in rdn for k, v in part}
     return d.get("organizationName") or d.get("commonName", "")
+
+
+def _short(url: str, n: int = 80) -> str:
+    """Host and path only, so long sign-in URLs do not reach a report."""
+    u = urllib.parse.urlparse(url)
+    s = (u.netloc + u.path) if u.netloc else url
+    return s if len(s) <= n else s[:n - 1] + "\u2026"
+
+
+def _on_site(url: str, vendor_domain: str) -> bool:
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return host == vendor_domain or host.endswith("." + vendor_domain) or any(
+        host == p or host.endswith("." + p) for p in TRUST_PLATFORMS)
 
 
 def _cert_date(s: str) -> dt.datetime:
@@ -257,24 +271,25 @@ def check_site(net, url):
             return ("No", f"No HTTPS; plain HTTP served at {plain.url}"), ("No", "Headers not checked: no HTTPS"), plain
         return None, None, r
     if not r.url.startswith("https://"):
-        return ("No", f"Page ended on plain HTTP: {r.url}"), None, r
+        return ("No", f"Page ended on plain HTTP: {_short(r.url)}"), None, r
+    if r.status >= 400:   # bot wall or error page: its headers may not be the real site's
+        note = f" (status {r.status} at {_short(r.url)}: likely a block page, assessor to check in a browser)"
+        return (None, "HSTS not judged" + note), (None, "Headers not judged" + note), r
     h = r.headers
     m = re.search(r"max-age=(\d+)", h.get("strict-transport-security", ""), re.I)
     age = int(m.group(1)) if m else 0
     if age >= HSTS_MIN:
-        rc01 = ("Yes", f"HTTPS ({r.url}, status {r.status}); HSTS max-age={age} ({age // 86400} days)"
+        rc01 = ("Yes", f"HTTPS ({_short(r.url)}); HSTS max-age={age} ({age // 86400} days)"
                 + ("; includeSubDomains" if "includesubdomains" in h.get("strict-transport-security", "").lower() else ""))
     elif age:
-        rc01 = ("Partial", f"HTTPS ({r.url}); HSTS max-age={age} ({age // 86400} days), under 180 days")
+        rc01 = ("Partial", f"HTTPS ({_short(r.url)}); HSTS max-age={age} ({age // 86400} days), under 180 days")
     else:
-        rc01 = ("Partial", f"HTTPS ({r.url}); no HSTS header")
+        rc01 = ("Partial", f"HTTPS ({_short(r.url)}); no HSTS header")
     have = [k for k, f in HEADERS.items() if f(h)]
     n = len(have)
     rc03 = ("Yes" if n == 4 else "Partial" if n >= 2 else "No",
             ("Present: " + ", ".join(have) if have else "None present")
             + (("; missing: " + ", ".join(k for k in HEADERS if k not in have)) if n < 4 else ""))
-    if r.status >= 400:   # bot wall or error page: headers may not be the real site's
-        rc03 = (None, rc03[1] + f" (status {r.status}: page may be a block page, assessor to confirm)")
     return rc01, rc03, r
 
 
@@ -286,12 +301,22 @@ def check_security_txt(net, domain, home: Http | None):
             contact = re.findall(r"^contact:\s*(\S+)", r.body, re.M | re.I)
             if contact:
                 exp = re.search(r"^expires:\s*(\S+)", r.body, re.M | re.I)
-                return "Yes", f"{url}: Contact {', '.join(contact[:2])}" + (
-                    f"; Expires {exp.group(1)}" if exp else "; no Expires field"), r
+                policy = re.search(r"^policy:\s*(\S+)", r.body, re.M | re.I)
+                general = all(re.search(r"(abuse|support|info|help|contact)@", c, re.I) for c in contact)
+                ans = "Partial" if general and not policy else "Yes"
+                return ans, f"{_short(url)}: Contact {', '.join(contact[:2])}" + (
+                    f"; Policy {_short(policy.group(1))}" if policy else "") + (
+                    f"; Expires {exp.group(1)}" if exp else "; no Expires field") + (
+                    " (general or abuse contact only)" if ans == "Partial" else ""), r
+        if r.status == 200 and r.body:   # served as a web page: look for a disclosure link on it
+            for href, text in TRUST_LINK.findall(r.body):
+                if DISCLOSURE_TEXT.search(text) or DISCLOSURE_TEXT.search(href):
+                    return "Yes", (f"{_short(url)} is a web page, not RFC 9116; it links a disclosure policy: "
+                                   f"{_short(urllib.parse.urljoin(r.url or url, href))}"), r
     if home and home.body:
         for href, text in TRUST_LINK.findall(home.body):
             if DISCLOSURE_TEXT.search(text) or DISCLOSURE_TEXT.search(href):
-                return "Yes", f"No valid security.txt; disclosure link on home page: {urllib.parse.urljoin(home.url, href)}", None
+                return "Yes", f"No valid security.txt; disclosure link on home page: {_short(urllib.parse.urljoin(home.url, href))}", None
     return None, ("No valid security.txt and no disclosure link on the home page. "
                   "Assessor to search the site; No if none, Partial if only a general or abuse contact"), None
 
@@ -306,18 +331,21 @@ def discover_trust_center(net, domain, home: Http | None, sectxt: Http | None):
             plain = re.sub(r"<[^>]+>", " ", text)
             if TRUST_TEXT.search(plain) or any(p in href for p in TRUST_PLATFORMS):
                 cands.append(urllib.parse.urljoin(home.url, href))
-    cands += [f"https://trust.{domain}/", f"https://{domain}/trust", f"https://www.{domain}/trust",
-              f"https://{domain}/trust-center", f"https://security.{domain}/"]
-    seen = set()
+    cands += [f"https://trust.{domain}/", f"https://servicetrust.{domain}/", f"https://{domain}/trust",
+              f"https://www.{domain}/trust", f"https://www.{domain}/trust-center", f"https://{domain}/trust-center",
+              f"https://security.{domain}/", f"https://www.{domain}/security"]
+    seen, tried = set(), {}
     for url in cands:
-        if url in seen or not url.startswith("https://"):
+        if url in seen or not url.startswith("https://") or not _on_site(url, domain):
             continue
         seen.add(url)
         r = net.get(url)
         if r.status != 200 or not r.body:
+            tried[_short(url)] = str(r.status or "no answer")
             continue
         text = re.sub(r"<[^>]+>", " ", r.body)
         if not (TRUST_TEXT.search(text) and re.search(r"SOC\s*[23]|ISO|complian|certif", text, re.I)):
+            tried[_short(url)] = "page has no trust center content (it may need a browser to render)"
             continue
         listed = [k for k, p in AUDIT_WORDS.items() if re.search(p, text, re.I)]
         if "SOC 2 Type II" in listed and "SOC 2 Type I" in listed:
@@ -325,7 +353,7 @@ def discover_trust_center(net, domain, home: Http | None, sectxt: Http | None):
         other = [k for k, p in OTHER_DOCS.items() if re.search(p, text, re.I)]
         gated = bool(re.search(r"request\s+access|non[- ]disclosure|\bNDA\b|sign\s+in\s+to\s+view", text, re.I))
         return {"found": True, "url": r.url, "documents_listed": listed, "other": other, "gated": gated}
-    return {"found": False, "tried": sorted(seen)[:8]}
+    return {"found": False, "tried": tried}
 
 
 # ---------------------------------------------------------------- run
@@ -341,13 +369,14 @@ class ReconResult:
 
 
 def run(domain: str, *, hosts: list[str] | None = None, site: str | None = None,
-        mail_domain: str | None = None, net: Net | None = None,
+        mail_domain: str | None = None, vendor_domain: str | None = None, net: Net | None = None,
         now: dt.datetime | None = None) -> ReconResult:
     net = net or Net()
     now = now or dt.datetime.now(dt.timezone.utc)
     at = now.replace(microsecond=0).isoformat().replace("+00:00", "Z")
     domain = domain.lower().strip(".")
     mail = (mail_domain or domain).lower().strip(".")
+    vdom = (vendor_domain or domain).lower().strip(".")   # vendor-wide: security contact, trust center
     hosts = list(dict.fromkeys([domain, f"www.{domain}"] + [h.lower() for h in (hosts or [])]))
     out, entries, raw = {}, [], {}
 
@@ -367,7 +396,13 @@ def run(domain: str, *, hosts: list[str] | None = None, site: str | None = None,
     out["RC-03"] = rc03 or (None, "Page could not be loaded")
     a, c, _ = guard("certs", check_certs, net, hosts, now)
     out["RC-02"] = (a, c)
-    a, c, sectxt = guard("security.txt", check_security_txt, net, domain, home)
+    vhome = home if vdom == domain else None
+    if vdom != domain:
+        try:
+            vhome = net.get(f"https://{vdom}/")
+        except Exception:
+            vhome = None
+    a, c, sectxt = guard("security.txt", check_security_txt, net, vdom, vhome)
     out["RC-04"] = (a, c)
     for rc, key, fn in (("RC-05", "spf", check_spf), ("RC-06", "dmarc", check_dmarc),
                         ("RC-07", "mta-sts", check_mta_sts)):
@@ -378,7 +413,7 @@ def run(domain: str, *, hosts: list[str] | None = None, site: str | None = None,
         out[rc] = (a, c)
     _, mx, _ = guard("mx", check_mx, net, mail)
     try:
-        tc = discover_trust_center(net, domain, home, sectxt)
+        tc = discover_trust_center(net, vdom, vhome, sectxt)
     except Exception as e:
         tc = {"found": False, "error": str(e)}
 
@@ -388,7 +423,7 @@ def run(domain: str, *, hosts: list[str] | None = None, site: str | None = None,
     for rc, name in names.items():
         a, c = out[rc]
         entries.append({"check": name, "result": c, "label": "Verified" if a else "Not tested",
-                        "source": f"{CHECK} {rc} on {mail if rc in ('RC-05', 'RC-06', 'RC-07') else domain}",
+                        "source": f"{CHECK} {rc} on {mail if rc in ('RC-05', 'RC-06', 'RC-07') else vdom if rc == 'RC-04' else domain}",
                         "checked_at": at})
     entries.append({"check": "Mail provider", "result": mx, "label": "Verified",
                     "source": f"{CHECK} MX on {mail}", "checked_at": at})
@@ -397,10 +432,14 @@ def run(domain: str, *, hosts: list[str] | None = None, site: str | None = None,
                    + ("; documents gated (sign-in, request or NDA)" if tc["gated"] else "")
                    + ". Assessor to confirm what is offered and request the reports")
     else:
-        tc_text = "No trust center found at the usual addresses or linked from the home page. Assessor to confirm"
-    entries.append({"check": "Trust center discovery (unscored)", "result": tc_text, "label": "Verified",
-                    "source": f"{CHECK} trust center on {domain}", "checked_at": at})
-    raw.update({"answers": out, "trust_center": tc, "hosts": hosts, "site": site, "mail_domain": mail})
+        tried = "; ".join(f"{u} ({s})" for u, s in list(tc.get("tried", {}).items())[:6])
+        tc_text = ("Not found automatically (" + (tried or "nothing to try") + "). Trust centers often need a "
+                   "browser to render: assessor to search and record the result")
+    entries.append({"check": "Trust center discovery (unscored)", "result": tc_text,
+                    "label": "Verified" if tc["found"] else "Not tested",
+                    "source": f"{CHECK} trust center on {vdom}", "checked_at": at})
+    raw.update({"answers": out, "trust_center": tc, "hosts": hosts, "site": site, "mail_domain": mail,
+                "vendor_domain": vdom})
     return ReconResult(domain, at, out, entries, tc, raw)
 
 
@@ -431,7 +470,10 @@ def apply(rec: dict, res: ReconResult, *, keep_trust_center: bool = True) -> tup
                     and not e["check"].startswith(("Certificates", "DNSSEC and CAA", "Website TLS"))] + res.entries
     tc = res.trust_center
     existing = rec.get("trust_center")
-    if existing and keep_trust_center and (existing.get("found") or not tc["found"]):
+    if not tc["found"]:
+        changes.append("Trust center: not found automatically; assessor to search and record it "
+                       "(vra evidence trust-center)" + ("; kept the assessor's entry" if existing else ""))
+    elif existing and keep_trust_center and existing.get("found"):
         changes.append("Trust center: kept the assessor's entry")
     else:
         new_tc = {"found": tc["found"], "checked_at": res.checked_at}

@@ -201,7 +201,7 @@ def _recon(a: argparse.Namespace) -> int:
     if not domain:
         print("Give --domain (the service domain, where users sign in) or set vendor.domain.", file=sys.stderr)
         return 2
-    res = recon.run(domain, hosts=a.host, site=a.site, mail_domain=a.mail_domain)
+    res = recon.run(domain, hosts=a.host, site=a.site, mail_domain=a.mail_domain, vendor_domain=a.vendor_domain)
     for rc, (ans, comment) in res.answers.items():
         print(f"{rc}  {ans or 'assessor':8}  {comment}")
     tc = res.trust_center
@@ -315,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
     rc.add_argument("path", nargs="?", help="record to update (omit to just print)")
     rc.add_argument("--domain", help="service domain (where users sign in); default vendor.domain")
     rc.add_argument("--mail-domain", help="domain for SPF, DMARC and MTA-STS (default: --domain)")
+    rc.add_argument("--vendor-domain", help="vendor's main domain for the security contact and trust center "
+                    "(vendor-wide checks; default: --domain)")
     rc.add_argument("--host", action="append", help="another host for the live certificate check (repeat)")
     rc.add_argument("--site", help="page to load for HTTPS, HSTS and headers (default https://<domain>/)")
     rc.add_argument("--raw", help="also save the raw results as JSON")

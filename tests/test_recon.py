@@ -111,7 +111,8 @@ def test_block_page_headers_left_to_assessor():
     n = good_net()
     n.http["https://example.com/"] = Http(403, GOOD_HEADERS, "Access denied", "https://www.example.com/")
     r = recon.run("example.com", net=n, now=NOW)
-    assert r.answers["RC-03"][0] is None
+    assert r.answers["RC-03"][0] is None and r.answers["RC-01"][0] is None
+    assert "block page" in r.answers["RC-01"][1]
 
 
 @pytest.mark.parametrize("left,life,expected", [(200, 365, "Yes"), (20, 365, "Partial"),
@@ -149,7 +150,7 @@ def test_disclosure_link_counts():
     del n.http["https://example.com/.well-known/security.txt"]
     n.http["https://example.com/"].body += '<a href="/vdp">Vulnerability Disclosure Policy</a>'
     r = recon.run("example.com", net=n, now=NOW)
-    assert r.answers["RC-04"] == ("Yes", "No valid security.txt; disclosure link on home page: https://www.example.com/vdp")
+    assert r.answers["RC-04"] == ("Yes", "No valid security.txt; disclosure link on home page: www.example.com/vdp")
 
 
 def test_dns_failure_is_not_tested():
@@ -202,3 +203,59 @@ def test_cli_dry_run(monkeypatch, tmp_path, capsys):
     assert json.loads((tmp_path / "raw.json").read_text())["hosts"] == ["example.com", "www.example.com"]
     assert cli.main(["recon", str(p), "--domain", "example.com"]) == 0
     assert "RC-07: No (Verified) -> Yes" in capsys.readouterr().out
+
+
+def test_abuse_only_security_txt_is_partial():
+    n = good_net()
+    n.http["https://example.com/.well-known/security.txt"].body = "Contact: mailto:abuse@example.com\n"
+    assert recon.run("example.com", net=n, now=NOW).answers["RC-04"][0] == "Partial"
+
+
+def test_html_security_txt_with_disclosure_link():
+    n = good_net()
+    n.http["https://example.com/.well-known/security.txt"] = Http(
+        200, {"content-type": "text/html"}, '<a href="/vdp">Vulnerability Disclosure</a>', "https://example.com/x")
+    a, c = recon.run("example.com", net=n, now=NOW).answers["RC-04"]
+    assert a == "Yes" and "not RFC 9116" in c
+
+
+def test_csp_frame_ancestors_only_does_not_count():
+    n = good_net()
+    h = dict(GOOD_HEADERS, **{"content-security-policy": "frame-ancestors 'self'"})
+    n.http["https://example.com/"] = Http(200, h, "", "https://example.com/")
+    a, c = recon.run("example.com", net=n, now=NOW).answers["RC-03"]
+    assert a == "Partial" and "missing: content security policy" in c
+
+
+def test_long_url_shortened():
+    n = good_net()
+    long = "https://login.example.com/common/oauth2/authorize?client_id=" + "x" * 300
+    n.http["https://example.com/"] = Http(200, GOOD_HEADERS, "", long)
+    c = recon.run("example.com", net=n, now=NOW).answers["RC-01"][1]
+    assert "client_id" not in c and "login.example.com/common/oauth2/authorize" in c
+
+
+def test_trust_center_stays_on_vendor_site_and_not_found_is_not_tested():
+    n = good_net()
+    del n.http["https://www.example.com/trust"]
+    n.http["https://example.com/"].body = '<a href="https://www.trustpilot.com/review/example.com">Trustpilot</a>'
+    r = recon.run("example.com", net=n, now=NOW)
+    assert not r.trust_center["found"]
+    assert not any("trustpilot" in c[1] for c in n.calls if c[0] == "get")
+    e = [x for x in r.entries if x["check"].startswith("Trust center")][0]
+    assert e["label"] == "Not tested" and "trust.example.com/ (404)" in e["result"]
+    rec = record.load(FIX / "godaddy-assessment-record-v1.2.json")
+    rec.pop("trust_center", None)
+    new, _ = recon.apply(rec, r)
+    assert "trust_center" not in new      # an automatic miss is not recorded as "no trust center"
+
+
+def test_vendor_domain_for_security_contact_and_trust_center():
+    n = good_net()
+    d = "login.example-sso.com"
+    n.dns[(d, "TXT")] = ["v=spf1 -all"]
+    n.tls_map[d] = cert(200)
+    n.http[f"https://{d}/"] = n.http["https://example.com/"]
+    r = recon.run(d, vendor_domain="example.com", net=n, now=NOW)
+    assert r.answers["RC-04"][0] == "Yes" and r.trust_center["found"]
+    assert r.raw["vendor_domain"] == "example.com"
