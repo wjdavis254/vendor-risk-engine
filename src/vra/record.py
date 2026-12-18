@@ -1,4 +1,4 @@
-"""Load, validate and save assessment records (schema 1.3.0)."""
+"""Load, validate and save assessment records (schema 1.4.0)."""
 from __future__ import annotations
 
 import copy

@@ -14,6 +14,10 @@ Phase 2, milestone 3 done.
 - Milestone 2: scoring ported from the v1.2 workbook (`vra score`), matching all 5 pilots.
 - Milestone 3: `vra report` writes the Word report, the filled scoring workbook and the JSON record from the record alone. Schema 1.2.1 adds an optional `report` object for the plain-language text (summary, profile, evidence reviewed, contract terms, reassessment note).
 
+## Install
+
+See [INSTALL.md](INSTALL.md): it lists every person each installation must name, and the full assessor, reviewer and approver workflow.
+
 ## Install for development
 
 ```

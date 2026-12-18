@@ -58,10 +58,89 @@ def _report(a: argparse.Namespace) -> int:
     return 0
 
 
+def _roles(a: argparse.Namespace):
+    from .roles import RolesError, load
+    try:
+        return load(Path(a.roles) if a.roles else None)
+    except RolesError as e:
+        print(f"Refused: {e}", file=sys.stderr)
+        return None
+
+
+def _init(a: argparse.Namespace) -> int:
+    import json
+    from .roles import default_path, load, problems, template, RolesError
+    p = Path(a.roles) if a.roles else default_path()
+    if a.check:
+        try:
+            cfg = load(p)
+        except RolesError as e:
+            print(e)
+            return 1
+        print(f"Roles file {p} is complete for {cfg['organization']}:")
+        for r, names in cfg["roles"].items():
+            print(f"  {r}: {', '.join(names)}")
+        return 0
+    if p.exists():
+        print(f"{p} already exists. Edit it, then run vra init --check.")
+        return 1
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(template(), indent=2) + "\n", encoding="utf-8")
+    print(f"Created {p}. Name the organization and at least one person for every role, "
+          f"then run vra init --check. Open items:")
+    for x in problems(template()):
+        print(f"  - {x}")
+    return 0
+
+
+def _evidence(a: argparse.Namespace) -> int:
+    from . import evidence as ev
+    from .roles import RolesError
+    path = Path(a.path)
+    rec, folder = record.load(path), path.parent
+    try:
+        if a.ev_cmd == "request":
+            rec, rid = ev.add_request(rec, document=a.document, access=a.access, source_url=a.url)
+            print(f"{rid} opened: {a.document} ({a.access})")
+        elif a.ev_cmd == "list":
+            pass
+        else:
+            roles = _roles(a)
+            if roles is None:
+                return 1
+            if a.ev_cmd == "nda":
+                rec = ev.record_nda(rec, folder, request_ids=a.request, signed_by=a.signed_by,
+                                    signed_on=a.signed_on, signed_copy=Path(a.copy), roles=roles,
+                                    expires=a.expires)
+                print(f"NDA recorded for {', '.join(a.request)}, signed by {a.signed_by}")
+            elif a.ev_cmd == "add":
+                rec, eid = ev.add_file(rec, folder, file=Path(a.file), doc_type=a.type, added_by=a.by,
+                                       roles=roles, request_id=a.request, period_start=a.period_start,
+                                       period_end=a.period_end, name=a.name)
+                print(f"{eid} stored" + (f"; {a.request} obtained" if a.request else ""))
+            elif a.ev_cmd == "not-obtained":
+                rec = ev.not_obtained(rec, request_id=a.request, reason=a.reason, closed_by=a.by, roles=roles)
+                print(f"{a.request} closed as Not obtained")
+    except (ev.EvidenceError, RolesError) as e:
+        print(f"Refused: {e}", file=sys.stderr)
+        return 1
+    record.save(rec, path)
+    for q in rec.get("evidence_requests", []):
+        print(f"  {q['request_id']} [{q['status']}] {q['document']} ({q['access']})"
+              + (f" - {q.get('reason')}" if q["status"] == "Not obtained" else ""))
+    bad = ev.verify_files(rec, folder)
+    if bad:
+        print(f"WARNING: stored files changed or missing: {', '.join(bad)}")
+    return 0
+
+
 def _signoff(a: argparse.Namespace) -> int:
     from .signoff import SignOffError, checklist, decide, is_signed, tick
     path = Path(a.path)
     rec = record.load(path)
+    roles = _roles(a) if a.decision else None
+    if a.decision and roles is None:
+        return 1
     if "recommendation" not in rec:
         print("Score the record first (vra report or vra score --write).", file=sys.stderr)
         return 2
@@ -78,7 +157,7 @@ def _signoff(a: argparse.Namespace) -> int:
         if a.decision:
             rec = decide(rec, decision=a.decision, reason=a.reason or "", recommendation=reco,
                          residual_risk=residual, approver=a.approver,
-                         second_approver=a.second_approver, legal_advice=a.legal_advice)
+                         second_approver=a.second_approver, legal_advice=a.legal_advice, roles=roles)
     except SignOffError as e:
         print(f"Refused: {e}", file=sys.stderr)
         if steps:
@@ -109,7 +188,45 @@ def _validate(a: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vra", description="Vendor Risk Assessment Engine")
     p.add_argument("--version", action="version", version=f"vra {__version__}")
+    p.add_argument("--roles", help="roles file (default: per-user, or VRA_ROLES)")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    i = sub.add_parser("init", help="create the roles file, or --check it")
+    i.add_argument("--check", action="store_true")
+    i.set_defaults(func=_init)
+
+    e = sub.add_parser("evidence", help="evidence requests, NDAs and document uploads")
+    esub = e.add_subparsers(dest="ev_cmd", required=True)
+    er = esub.add_parser("request", help="open a request for a document")
+    er.add_argument("path")
+    er.add_argument("--document", required=True)
+    er.add_argument("--access", required=True, choices=("Public", "Sign-in", "NDA"))
+    er.add_argument("--url", help="trust center or source address")
+    en = esub.add_parser("nda", help="record an NDA that a named nda_signer accepted")
+    en.add_argument("path")
+    en.add_argument("--request", action="append", required=True)
+    en.add_argument("--signed-by", required=True)
+    en.add_argument("--signed-on", required=True, help="YYYY-MM-DD")
+    en.add_argument("--copy", required=True, help="the signed NDA file")
+    en.add_argument("--expires")
+    ea = esub.add_parser("add", help="store a document and add it to the record")
+    ea.add_argument("path")
+    ea.add_argument("file")
+    ea.add_argument("--type", required=True)
+    ea.add_argument("--by", required=True, help="assessor adding it")
+    ea.add_argument("--request")
+    ea.add_argument("--name")
+    ea.add_argument("--period-start")
+    ea.add_argument("--period-end")
+    eno = esub.add_parser("not-obtained", help="close a request with a reason")
+    eno.add_argument("path")
+    eno.add_argument("--request", required=True)
+    eno.add_argument("--reason", required=True)
+    eno.add_argument("--by", required=True)
+    el = esub.add_parser("list", help="show requests")
+    el.add_argument("path")
+    for x in (er, en, ea, eno, el):
+        x.set_defaults(func=_evidence)
 
     n = sub.add_parser("new", help="start a draft assessment record")
     n.add_argument("vendor")
@@ -144,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     so.add_argument("--legal-advice", help="needed to override a prohibited-party Reject")
     so.set_defaults(func=_signoff)
 
-    v = sub.add_parser("validate", help="check a record against schema 1.3.0")
+    v = sub.add_parser("validate", help="check a record against schema 1.4.0")
     v.add_argument("path")
     v.add_argument("--draft", action="store_true", help="allow a record with no score yet")
     v.set_defaults(func=_validate)

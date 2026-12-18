@@ -1,0 +1,68 @@
+# Installing the Vendor Risk Assessment Engine (workstation)
+
+This guide sets up the engine on one Windows 10 or 11 workstation. Follow every step in order. The engine refuses to record evidence or decisions until step 3 is complete.
+
+## 1. Before you start: name the people
+
+Every installation must name at least one person for each role below, plus the organization. Agree the names before installing; you will enter them in step 3. One person may hold several roles, except that the **second approver must be a different person from the approver**.
+
+| Role | What they do | Who it usually is |
+| --- | --- | --- |
+| Assessor | Runs assessments: intake, recon, evidence requests, uploads vendor documents | Security analyst or vendor risk analyst |
+| Reviewer | Checks the assessor's work before it goes to the approver | Security lead |
+| Approver | Decides Approve, Approve with conditions, or Reject, after completing the approver checklist | Head of security or IT, or the business owner of the vendor |
+| Second approver | Also decides for Critical-tier vendors | CIO, CISO, or a risk committee member |
+| NDA signer | Authorized to accept a vendor's NDA for the organization, so trust center documents can be downloaded. The engine never accepts an NDA itself | Legal or procurement, per the organization's signing authority |
+| SharePoint admin | Global admin who grants the engine write access to one SharePoint site only | Microsoft 365 global administrator |
+| Site owner | Owns the Third-Party Risk SharePoint site and decides who can read reports | Head of security or compliance |
+
+During Phase 2 testing, Bill Davis holds every role except where a role needs a different person.
+
+## 2. Install the software
+
+1. Install Python 3.12 or later from python.org (tick "Add python.exe to PATH").
+2. Install pipx: `py -m pip install --user pipx` then `py -m pipx ensurepath`. Open a new terminal.
+3. Install the engine from the private repository: `pipx install "vendor-risk-engine[windows] @ git+https://github.com/wjdavis254/vendor-risk-engine"`.
+4. Microsoft Word must be installed for the board brief PDF. Without Word, install LibreOffice instead.
+5. Check: `vra --version`.
+
+## 3. Name everyone in the roles file
+
+1. Run `vra init`. It creates `%APPDATA%\vra\roles.json` (or the path in `VRA_ROLES`).
+2. Open the file and fill in `organization`, `tenant_id`, and at least one full name under every role in `roles`. Use the same spelling people will use when they sign off.
+3. Run `vra init --check`. It must list every role with a name. Fix anything it reports.
+
+Changing who holds a role later: edit the file and run `vra init --check` again. Past assessments keep the names recorded at the time.
+
+## 4. SharePoint (one-time, by the SharePoint admin)
+
+Covered in the Phase 2 plan, milestone 7: create the Third-Party Risk site, register the engine's app with `Sites.Selected` only, and grant it write on that one site. The site owner then creates a restricted folder for documents received under NDA, readable only by assessors, reviewers and approvers.
+
+## 5. The workflow, step by step
+
+**Assessor**
+
+1. `vra new` with the vendor, the service in scope and the six tier factors.
+2. Run recon and screening (milestones 4 and 5).
+3. **Trust center.** If recon finds one, open a request for each document that matters (SOC 2, ISO certificate, pen test summary, policies):
+   `vra evidence request <record> --document "SOC 2 Type II" --access NDA --url <trust center address>`
+4. **NDA.** For documents behind an NDA, the named NDA signer reviews and accepts the NDA on the vendor's site. The assessor then records it with the signed copy:
+   `vra --roles <file> evidence nda <record> --request REQ-01 --signed-by "<NDA signer>" --signed-on YYYY-MM-DD --copy <signed NDA file>`
+5. **Upload.** Download each document and add it; the engine stores a copy and its fingerprint so every quote can be checked:
+   `vra --roles <file> evidence add <record> <file> --type "SOC 2 Type II" --by "<assessor>" --request REQ-01 --period-start ... --period-end ...`
+6. If a document cannot be obtained, close the request with the reason (it stays a gap in the report):
+   `vra --roles <file> evidence not-obtained <record> --request REQ-02 --reason "Customers only" --by "<assessor>"`
+7. `vra report <record>` writes the full report, workbook, JSON record and board brief (marked DRAFT).
+
+**Reviewer**
+
+8. Read the report and the evidence list; send it back to the assessor or pass it to the approver.
+
+**Approver**
+
+9. `vra signoff <record>` shows the checklist. Each step that applies must be ticked (`--tick STEP` or `--interactive`):
+   read the brief and findings; confirm scope and tier; confirm screening in the last 30 days; confirm every requested document was obtained and reviewed, or accept the reason it was not; review every Critical and High finding; agree each condition and its owner; a second approver for Critical tier.
+10. `vra --roles <file> signoff <record> --decision "..." --reason "..."`. The engine refuses if any step is open, any evidence request is still open, screening is stale, the approver is not named in the roles file, or a prohibited-party Reject is overridden without written legal advice. Write the reason for a board reader: it prints on the brief.
+11. Run `vra report <record>` again: the board brief loses its DRAFT mark.
+
+If a later rerun changes the recommendation, tier or residual risk, sign-off resets to Pending, the version number goes up, and steps 9 to 11 must be repeated.

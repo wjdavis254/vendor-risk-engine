@@ -158,6 +158,23 @@ def write_docx(rec: dict, path: Path, settings: Settings = Settings()) -> None:
           [[e["document"], e.get("type", ""), e.get("date", ""), e.get("notes", "")]
            for e in rep.get("evidence_reviewed", [])])
 
+    reqs = rec.get("evidence_requests", [])
+    if reqs:
+        d.add_paragraph().add_run("Evidence requests (trust center and vendor documents)").bold = True
+        table(["Request", "Document", "Access", "Status", "Detail"],
+              [[q["request_id"], q["document"], q["access"], q["status"],
+                (f"NDA signed by {q['nda']['signed_by']} on {q['nda']['signed_on']}; " if q.get("nda") else "")
+                + (q.get("reason", "") if q["status"] == "Not obtained" else ", ".join(q.get("evidence_ids", [])))]
+               for q in reqs])
+        if any(q["status"] == "Not obtained" for q in reqs):
+            note("Documents not obtained are a gap: the questions they would answer stay Not tested.")
+    stored = [e for e in rec.get("evidence", []) if e.get("sha256")]
+    if stored:
+        table(["ID", "Stored document", "Type", "Period", "NDA"],
+              [[e["evidence_id"], e["name"], e["type"],
+                f"{e.get('period_start', '')} to {e.get('period_end', '')}".strip(" to"),
+                "Yes" if e.get("nda") else "No"] for e in stored])
+
     d.add_heading("6. Control scores by domain", 1)
     table(["Domain", "Score (0-100)", "Coverage"],
           [[x["domain"], x["score"], _pct(x["coverage"])] for x in r.domains if x["coverage"] is not None])

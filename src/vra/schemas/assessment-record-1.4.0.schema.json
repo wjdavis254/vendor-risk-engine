@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/vendor-risk/assessment-record/1.3.0",
+  "$id": "https://example.invalid/vendor-risk/assessment-record/1.4.0",
   "title": "Vendor Risk Assessment record",
-  "description": "The single machine-readable record of one assessment. Version 1.3.0 (2026-12-18): approver checklist, what was signed, sign-off history, board brief text.",
+  "description": "The single machine-readable record of one assessment. Version 1.4.0 (2026-12-18): evidence requests (trust center access, NDA, upload) and stored evidence files.",
   "type": "object",
   "required": [
     "schema_version",
@@ -26,7 +26,8 @@
         "1.1.0",
         "1.2.0",
         "1.2.1",
-        "1.3.0"
+        "1.3.0",
+        "1.4.0"
       ]
     },
     "assessment_id": {
@@ -265,6 +266,20 @@
             "items": {
               "type": "string"
             }
+          },
+          "file": {
+            "type": "string",
+            "description": "Path of the stored copy, relative to the assessment folder."
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "added_by": {
+            "type": "string"
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
@@ -737,6 +752,95 @@
       "description": "Earlier sign-offs of this assessment, newest last; kept when a rerun resets sign-off.",
       "items": {
         "type": "object"
+      }
+    },
+    "evidence_requests": {
+      "type": "array",
+      "description": "Documents to obtain, usually from the vendor's trust center. Sign-off is refused while any is Open.",
+      "items": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "document",
+          "access",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^REQ-[0-9]{2,3}$"
+          },
+          "document": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "access": {
+            "enum": [
+              "Public",
+              "Sign-in",
+              "NDA"
+            ]
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "Obtained",
+              "Not obtained"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was not obtained."
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nda": {
+            "type": "object",
+            "required": [
+              "signed_by",
+              "signed_on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "signed_by": {
+                "type": "string"
+              },
+              "signed_on": {
+                "type": "string",
+                "format": "date"
+              },
+              "expires": {
+                "type": "string",
+                "format": "date"
+              },
+              "file": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closed_by": {
+            "type": "string"
+          }
+        }
       }
     }
   },

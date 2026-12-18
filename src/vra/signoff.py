@@ -21,6 +21,8 @@ STEPS = (
      lambda rec, reco: True),
     ("screening-current", f"Confirmed restricted-party screening was run in the last {SCREENING_MAX_AGE_DAYS} days.",
      lambda rec, reco: True),
+    ("evidence-reviewed", "Confirmed every trust center or vendor document was obtained and reviewed, or accepted the stated reason it was not.",
+     lambda rec, reco: bool(rec.get("evidence_requests"))),
     ("review-high", "Reviewed every Critical and High finding and its fix, agreed fix, or accepted risk.",
      lambda rec, reco: any(f["severity"] in ("Critical", "High") for f in rec.get("findings", []))),
     ("conditions-owned", "Agreed each condition and named an owner for it.",
@@ -88,13 +90,29 @@ def tick(rec: dict, steps: list[str], recommendation: str, note: str | None = No
 
 def decide(rec: dict, *, decision: str, reason: str, recommendation: str, residual_risk: str | None,
            approver: str | None = None, second_approver: str | None = None,
-           legal_advice: str | None = None, today: dt.date | None = None) -> dict:
+           legal_advice: str | None = None, today: dt.date | None = None,
+           roles: dict | None = None) -> dict:
     """Record the approver's decision, refusing it if any rule is not met."""
     today = today or dt.date.today()
     if decision not in DECISIONS:
         raise SignOffError(f"decision must be one of: {', '.join(DECISIONS)}")
     if not reason.strip():
         raise SignOffError("a reason for the decision is required")
+    open_reqs = [r["request_id"] for r in rec.get("evidence_requests", []) if r["status"] == "Open"]
+    if open_reqs:
+        raise SignOffError("evidence requests still open: " + ", ".join(open_reqs)
+                           + ". Obtain each document, or close it as Not obtained with a reason")
+    if roles is not None:
+        from .roles import RolesError, require
+        try:
+            require(roles, "approver", approver or rec["sign_off"]["approver"])
+            second = second_approver or rec["sign_off"].get("second_approver")
+            if rec["tiering"]["tier"] == "Critical" and second:
+                require(roles, "second_approver", second)
+                if second == (approver or rec["sign_off"]["approver"]):
+                    raise SignOffError("the second approver must be a different person from the approver")
+        except RolesError as e:
+            raise SignOffError(str(e)) from e
     rec = copy.deepcopy(rec)
     rec["sign_off"]["checklist"] = checklist(rec, recommendation)
     missing = missing_steps(rec, recommendation)
