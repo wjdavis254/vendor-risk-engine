@@ -177,3 +177,27 @@ def test_one_person_review_is_disclosed(rec, tmp_path):
                            checklist=[{"step": "read-brief", "done": True}])
     write_brief_docx(rec, tmp_path / "b.docx")
     assert ONE_PERSON in "\n".join(p.text for p in Document(tmp_path / "b.docx").paragraphs)
+
+
+def test_trust_center_without_audit_report_is_flagged(rec, files, tmp_path):
+    from docx import Document
+    from vra.brief import write_brief_docx
+    rec = ev.set_trust_center(rec, found=True, url="https://trust.example.com", documents_listed=["Policy"])
+    assert ev.no_audit_flag(rec) == ev.NO_AUDIT_FLAG
+    write_brief_docx(rec, tmp_path / "b.docx")
+    assert "Flag: " + ev.NO_AUDIT_FLAG in "\n".join(p.text for p in Document(tmp_path / "b.docx").paragraphs)
+    assert record.errors(rec) == []
+
+
+def test_flag_clears_when_report_listed_or_obtained(rec, files):
+    listed = ev.set_trust_center(rec, found=True, documents_listed=["SOC 2 Type II"])
+    assert ev.no_audit_flag(listed) is None
+    rec = ev.set_trust_center(rec, found=True, documents_listed=[])
+    rec, _ = ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="ISO 27001 certificate",
+                         added_by="Ann Assessor", roles=ROLES)
+    assert ev.no_audit_flag(rec) is None
+
+
+def test_no_trust_center_is_not_this_flag(rec):
+    assert ev.no_audit_flag(ev.set_trust_center(rec, found=False)) is None
+    assert ev.no_audit_flag(rec) is None

@@ -141,3 +141,34 @@ def verify_files(rec: dict, folder: Path) -> list[str]:
             if not p.is_file() or sha256(p) != e["sha256"]:
                 bad.append(e["evidence_id"])
     return bad
+
+
+AUDIT_TYPES = ("SOC 2 Type II", "SOC 2 Type I", "ISO 27001 certificate")
+NO_AUDIT_FLAG = ("No independent security audit: the vendor's trust center offers no SOC 2 or "
+                 "ISO 27001 report.")
+
+
+def set_trust_center(rec: dict, *, found: bool, url: str | None = None,
+                     documents_listed: list[str] | None = None) -> dict:
+    rec = copy.deepcopy(rec)
+    tc = {"found": found, "checked_at": _now()}
+    if url:
+        tc["url"] = url
+    if documents_listed is not None:
+        tc["documents_listed"] = documents_listed
+    rec["trust_center"] = tc
+    return rec
+
+
+def audit_reports_available(rec: dict) -> list[str]:
+    """SOC 2 or ISO 27001 reports the trust center lists or that were obtained."""
+    listed = set(rec.get("trust_center", {}).get("documents_listed", []))
+    stored = {e["type"] for e in rec.get("evidence", [])}
+    return sorted((listed | stored) & set(AUDIT_TYPES))
+
+
+def no_audit_flag(rec: dict) -> str | None:
+    """Board flag: a trust center exists but offers no SOC 2 or ISO 27001 report."""
+    if rec.get("trust_center", {}).get("found") and not audit_reports_available(rec):
+        return NO_AUDIT_FLAG
+    return None

@@ -120,7 +120,14 @@ def write_brief_docx(rec: dict, path: Path) -> None:
     _shade(t.rows[1].cells[0], RISK_COLOUR.get(s["residual_risk"], "FFFFFF"))
     if scr.get("hit"):
         _shade(t.rows[1].cells[3], RISK_COLOUR["Critical"])
-    d.add_paragraph()
+    from .evidence import no_audit_flag
+    flag = no_audit_flag(rec)
+    if flag:
+        p = d.add_paragraph()
+        r = p.add_run("Flag: " + flag)
+        r.bold, r.font.color.rgb = True, RGBColor(0xC0, 0x00, 0x00)
+    else:
+        d.add_paragraph()
 
     d.add_paragraph().add_run("Top risks and what we are doing").bold = True
     risks = top_risks(rec)

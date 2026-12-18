@@ -846,6 +846,33 @@
           }
         }
       }
+    },
+    "trust_center": {
+      "type": "object",
+      "description": "Result of looking for the vendor's trust center (recon or assessor).",
+      "required": [
+        "found"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "documents_listed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Document types the trust center offers, e.g. SOC 2 Type II, ISO 27001 certificate."
+        }
+      }
     }
   },
   "$defs": {

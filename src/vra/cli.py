@@ -99,7 +99,13 @@ def _evidence(a: argparse.Namespace) -> int:
     path = Path(a.path)
     rec, folder = record.load(path), path.parent
     try:
-        if a.ev_cmd == "request":
+        if a.ev_cmd == "trust-center":
+            rec = ev.set_trust_center(rec, found=not a.none, url=a.url,
+                                      documents_listed=a.lists if a.lists is not None else None)
+            flag = ev.no_audit_flag(rec)
+            print("Trust center: " + ("none found" if a.none else a.url or "found")
+                  + (f"\nFLAG for the board brief: {flag}" if flag else ""))
+        elif a.ev_cmd == "request":
             rec, rid = ev.add_request(rec, document=a.document, access=a.access, source_url=a.url)
             print(f"{rid} opened: {a.document} ({a.access})")
         elif a.ev_cmd == "list":
@@ -223,6 +229,13 @@ def main(argv: list[str] | None = None) -> int:
     eno.add_argument("--request", required=True)
     eno.add_argument("--reason", required=True)
     eno.add_argument("--by", required=True)
+    et = esub.add_parser("trust-center", help="record whether the vendor has a trust center")
+    et.add_argument("path")
+    et.add_argument("--url")
+    et.add_argument("--lists", action="append", metavar="DOC_TYPE",
+                    help="a document type it offers, e.g. 'SOC 2 Type II' (repeat)")
+    et.add_argument("--none", action="store_true", help="no trust center found")
+    et.set_defaults(func=_evidence)
     el = esub.add_parser("list", help="show requests")
     el.add_argument("path")
     for x in (er, en, ea, eno, el):
