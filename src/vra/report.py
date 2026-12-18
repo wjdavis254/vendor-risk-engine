@@ -17,7 +17,9 @@ from docx.shared import Inches, Pt, RGBColor
 from openpyxl import load_workbook
 
 from . import record as recmod
+from .brief import brief_name, to_pdf, write_brief_docx
 from .scoring import Settings, questions, score
+from .signoff import reconcile
 
 FACTOR_NAMES = {
     "data": "Data the vendor touches", "access": "Access into our environment",
@@ -242,9 +244,12 @@ def write_xlsx(rec: dict, path: Path) -> None:
 
 # ------------------------------------------------------------------- all three
 
-def write_all(rec: dict, outdir: Path, settings: Settings = Settings()) -> dict[str, Path]:
-    """Score the record, refuse an invalid one, and write the three files."""
+def write_all(rec: dict, outdir: Path, settings: Settings = Settings(),
+              pdf: bool = True) -> dict[str, Path]:
+    """Score the record, reset sign-off if what was signed changed, refuse an
+    invalid record, and write the report, workbook, JSON and board brief."""
     r = score(rec, settings)
+    rec, reset = reconcile(rec, r.recommendation, r.residual_risk)
     rec = dict(rec, score=r.score_object(settings), recommendation=r.recommendation)
     errs = recmod.errors(rec)
     if errs:
@@ -254,4 +259,9 @@ def write_all(rec: dict, outdir: Path, settings: Settings = Settings()) -> dict[
     write_docx(rec, out["docx"], settings)
     write_xlsx(rec, out["xlsx"])
     recmod.save(rec, out["json"])
+    out["brief"] = Path(outdir) / brief_name(rec, "docx")
+    write_brief_docx(rec, out["brief"])
+    if pdf:
+        out["brief_pdf"] = to_pdf(out["brief"])
+    out["signoff_reset"] = reset
     return out

@@ -467,6 +467,36 @@
     "obligations_text": "Keep panel MFA on, use SFTP keys, keep CMS and plugins patched, and keep our own backups of site content.",
     "contract_clauses": "Standard click-through terms apply to this service level. If the scope grows, ask for breach notice within 72 hours and confirmation of U.S.-only hosting.",
     "reassess_note": "At renewal, at most by 2029-12-18; at once if DreamHost reports another breach, changes ownership, or our use grows beyond a public website.",
-    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
-  }
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used.",
+    "board_about": "Hosts our public website and its DNS. No customer or employee data is stored there.",
+    "board_risks": [
+      {
+        "risk": "DreamHost was breached from August to October 2026 through third-party file-manager software",
+        "action": "We changed all hosting passwords, moved to key-based file transfer, and asked DreamHost for the root cause."
+      },
+      {
+        "risk": "DreamHost email has no two-step sign-in",
+        "action": "We do not use DreamHost email for business; two-step sign-in is on for the hosting control panel."
+      },
+      {
+        "risk": "No independent security audit report is available",
+        "action": "We will request the summary audit report the contract offers once a year."
+      }
+    ],
+    "board_conditions": [
+      {
+        "condition": "Two-step sign-in on the hosting control panel",
+        "owner": "Website owner"
+      },
+      {
+        "condition": "Our own backups of website content",
+        "owner": "Website owner"
+      },
+      {
+        "condition": "Follow up on the 2026 breach findings",
+        "owner": "Bill Davis"
+      }
+    ]
+  },
+  "reassess_by": "2029-12-18"
 }

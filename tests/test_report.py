@@ -35,8 +35,8 @@ def outputs(tmp_path_factory):
 def test_three_files_written_with_standard_names(outputs, slug):
     rec = record.load(FIX / f"{slug}-assessment-record-v1.2.json")
     names = file_names(rec)
-    for kind, path in outputs[slug].items():
-        assert path.exists() and path.name == names[kind]
+    for kind in names:
+        assert outputs[slug][kind].exists() and outputs[slug][kind].name == names[kind]
     assert names["docx"].startswith(f"Vendor Risk Assessment - {rec['vendor']['name']} (")
 
 

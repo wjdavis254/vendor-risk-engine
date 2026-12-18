@@ -728,6 +728,40 @@
     "obligations_text": "Turn on GoDaddy two-step verification for every account user; keep domain transfer lock on; export DNS zone files monthly; enable DNSSEC on our domains; keep registrant contacts current; alert on DNS record changes.",
     "contract_clauses": "Click-through terms apply. If we move to a business agreement, ask for breach notice within 72 hours and a copy of the independent assessment summary required by the FTC order.",
     "reassess_note": "Every 24 months (Moderate tier), by 2028-12-18; sooner if GoDaddy confirms the November 2026 leak.",
-    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
-  }
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used.",
+    "board_about": "Registers our internet domains and runs their DNS, which directs our email and website traffic.",
+    "board_risks": [
+      {
+        "risk": "A 2025 federal order cited GoDaddy for security failures from 2018 to 2022",
+        "action": "GoDaddy's registrar and DNS service now holds an independent security certification; we track the order's required assessments."
+      },
+      {
+        "risk": "An unconfirmed November 2026 claim that internal GoDaddy data was leaked",
+        "action": "We are watching for GoDaddy's findings and will reassess early if it is confirmed."
+      },
+      {
+        "risk": "GoDaddy does not back up our DNS settings and promises breach notice only as the law requires",
+        "action": "We export our DNS settings monthly and alert on any change."
+      }
+    ],
+    "board_conditions": [
+      {
+        "condition": "Two-step sign-in for every GoDaddy account user",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "Domain transfer lock kept on",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "Monthly export of DNS settings",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "DNS security signing on our domains",
+        "owner": "IT administrator"
+      }
+    ]
+  },
+  "reassess_by": "2028-12-18"
 }

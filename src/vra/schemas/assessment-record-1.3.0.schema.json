@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/vendor-risk/assessment-record/1.2.1",
+  "$id": "https://example.invalid/vendor-risk/assessment-record/1.3.0",
   "title": "Vendor Risk Assessment record",
-  "description": "The single machine-readable record of one assessment. Every connector reads only this record. Version 1.2.1 (2026-12-18): adds the optional 'report' object for the report's plain-language text.",
+  "description": "The single machine-readable record of one assessment. Version 1.3.0 (2026-12-18): approver checklist, what was signed, sign-off history, board brief text.",
   "type": "object",
   "required": [
     "schema_version",
@@ -25,7 +25,8 @@
         "1.0.0",
         "1.1.0",
         "1.2.0",
-        "1.2.1"
+        "1.2.1",
+        "1.3.0"
       ]
     },
     "assessment_id": {
@@ -522,6 +523,62 @@
         "decision_date": {
           "type": "string",
           "format": "date"
+        },
+        "checklist": {
+          "type": "array",
+          "description": "Approver steps (vra.signoff.STEPS). A decision other than Pending needs every applicable step done.",
+          "items": {
+            "type": "object",
+            "required": [
+              "step",
+              "done"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "applies": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "based_on": {
+          "type": "object",
+          "description": "What the approver signed: if a rerun changes any of these, sign-off resets to Pending.",
+          "additionalProperties": false,
+          "properties": {
+            "report_version": {
+              "type": "string"
+            },
+            "recommendation": {
+              "type": "string"
+            },
+            "tier": {
+              "type": "string"
+            },
+            "residual_risk": {
+              "type": "string"
+            }
+          }
+        },
+        "legal_advice": {
+          "type": "string",
+          "description": "Required to override a 'Reject: prohibited party' recommendation."
         }
       }
     },
@@ -626,7 +683,60 @@
         "notice": {
           "type": "string",
           "description": "A line shown under the title, such as a pilot or test notice."
+        },
+        "board_about": {
+          "type": "string",
+          "description": "Board brief: what the vendor does for us and why it matters, in plain words."
+        },
+        "board_risks": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "risk",
+              "action"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "risk": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "board_conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "condition",
+              "owner"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "condition": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "due": {
+                "type": "string"
+              }
+            }
+          }
         }
+      }
+    },
+    "sign_off_history": {
+      "type": "array",
+      "description": "Earlier sign-offs of this assessment, newest last; kept when a rerun resets sign-off.",
+      "items": {
+        "type": "object"
       }
     }
   },

@@ -1364,6 +1364,40 @@
     "obligations_text": "Require phishing-resistant MFA for all our admins; turn on Customer Lockbox if our license allows; keep unified audit logging on and review it; back up mail and files ourselves or buy Microsoft 365 Backup; keep tenant contact details current so breach notices reach us; review Service Health and Message Center weekly.",
     "contract_clauses": "Standard Microsoft terms and DPA apply; no changes expected at our size. Download the SOC 2 report and bridge letter from the Service Trust Portal yearly.",
     "reassess_note": "Every 12 months (High tier), by 2027-12-18; sooner if Microsoft reports a breach affecting our tenant.",
-    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
-  }
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used.",
+    "board_about": "Runs our email, files, Teams and staff sign-in. Most business data passes through it.",
+    "board_risks": [
+      {
+        "risk": "A November 2026 flaw exposed some tenant contact details, such as administrator email addresses",
+        "action": "Microsoft fixed it on 19 November; we warned administrators about targeted phishing."
+      },
+      {
+        "risk": "Microsoft has been a repeated target of nation-state attackers (2023 and 2024)",
+        "action": "We keep our own protections, such as strong administrator sign-in and audit logs, independent of Microsoft's."
+      },
+      {
+        "risk": "We have not yet read Microsoft's independent audit report",
+        "action": "We will download and review it from Microsoft's compliance portal."
+      }
+    ],
+    "board_conditions": [
+      {
+        "condition": "Phishing-resistant sign-in for all administrators",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "Audit logging kept on and reviewed",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "Our own backups of mail and files",
+        "owner": "IT administrator"
+      },
+      {
+        "condition": "Review of Microsoft's audit report",
+        "owner": "Bill Davis"
+      }
+    ]
+  },
+  "reassess_by": "2027-12-18"
 }

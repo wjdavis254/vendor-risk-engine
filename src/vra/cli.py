@@ -48,9 +48,52 @@ def _score(a: argparse.Namespace) -> int:
 def _report(a: argparse.Namespace) -> int:
     from .report import write_all
     path = Path(a.path)
-    out = write_all(record.load(path), Path(a.outdir) if a.outdir else path.parent)
+    out = write_all(record.load(path), Path(a.outdir) if a.outdir else path.parent, pdf=not a.no_pdf)
+    reset = out.pop("signoff_reset")
     for kind, p in out.items():
         print(f"{kind}: {p}")
+    if reset:
+        print("SIGN-OFF RESET: the recommendation, tier or residual risk changed since it was signed. "
+              "The report version went up and the approver must sign again (vra signoff).")
+    return 0
+
+
+def _signoff(a: argparse.Namespace) -> int:
+    from .signoff import SignOffError, checklist, decide, is_signed, tick
+    path = Path(a.path)
+    rec = record.load(path)
+    if "recommendation" not in rec:
+        print("Score the record first (vra report or vra score --write).", file=sys.stderr)
+        return 2
+    reco, residual = rec["recommendation"], rec.get("score", {}).get("residual_risk")
+    steps = list(a.tick or [])
+    if a.interactive:
+        for c in checklist(rec, reco):
+            if c["applies"] and not c["done"]:
+                if input(f"{c['text']} Done? [y/N] ").strip().lower() == "y":
+                    steps.append(c["step"])
+    try:
+        if steps:
+            rec = tick(rec, steps, reco)
+        if a.decision:
+            rec = decide(rec, decision=a.decision, reason=a.reason or "", recommendation=reco,
+                         residual_risk=residual, approver=a.approver,
+                         second_approver=a.second_approver, legal_advice=a.legal_advice)
+    except SignOffError as e:
+        print(f"Refused: {e}", file=sys.stderr)
+        if steps:
+            record.save(rec, path)
+        return 1
+    if steps or a.decision:
+        record.save(rec, path)
+    print(f"Engine recommendation: {reco}")
+    for c in checklist(rec, reco):
+        mark = "x" if c["done"] else (" " if c["applies"] else "-")
+        print(f"  [{mark}] {c['step']}: {c['text']}" + ("" if c["applies"] else " (not needed)"))
+    so = rec["sign_off"]
+    print(f"Decision: {so['decision']}" + (" (signed)" if is_signed(rec) else ""))
+    if is_signed(rec):
+        print("Now run vra report again so the board brief drops its DRAFT mark.")
     return 0
 
 
@@ -86,10 +129,22 @@ def main(argv: list[str] | None = None) -> int:
 
     r = sub.add_parser("report", help="write the Word report, scoring workbook and JSON record")
     r.add_argument("path")
-    r.add_argument("--outdir", help="folder for the three files (default: next to the record)")
+    r.add_argument("--outdir", help="folder for the files (default: next to the record)")
+    r.add_argument("--no-pdf", action="store_true", help="skip the board brief PDF")
     r.set_defaults(func=_report)
 
-    v = sub.add_parser("validate", help="check a record against schema 1.2.1")
+    so = sub.add_parser("signoff", help="approver checklist and decision")
+    so.add_argument("path", help="the scored JSON record")
+    so.add_argument("--tick", action="append", metavar="STEP", help="mark a checklist step done")
+    so.add_argument("--interactive", action="store_true", help="ask about each open step")
+    so.add_argument("--decision", choices=("Approve", "Approve with conditions", "Reject"))
+    so.add_argument("--reason")
+    so.add_argument("--approver")
+    so.add_argument("--second-approver")
+    so.add_argument("--legal-advice", help="needed to override a prohibited-party Reject")
+    so.set_defaults(func=_signoff)
+
+    v = sub.add_parser("validate", help="check a record against schema 1.3.0")
     v.add_argument("path")
     v.add_argument("--draft", action="store_true", help="allow a record with no score yet")
     v.set_defaults(func=_validate)

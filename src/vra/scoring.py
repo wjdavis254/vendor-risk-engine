@@ -83,7 +83,7 @@ class Result:
     recommendation: str
 
     def score_object(self, settings: Settings) -> dict:
-        """The record's `score` object (schema 1.2.1)."""
+        """The record's `score` object (schema 1.3.0)."""
         return {"raw": float(self.raw), "coverage": round(self.coverage, 4),
                 "capped": float(self.capped), "band": self.band,
                 "residual_risk": self.residual_risk,

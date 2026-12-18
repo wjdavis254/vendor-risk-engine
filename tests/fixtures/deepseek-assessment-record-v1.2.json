@@ -1458,6 +1458,23 @@
     "obligations_text": "Block chat.deepseek.com, api.deepseek.com, and the mobile apps through web filtering and device management; tell staff not to use DeepSeek for work and point them to approved AI tools; check that no approved vendor builds on DeepSeek models through its hosted API.",
     "contract_clauses": "Not applicable: do not contract.",
     "reassess_note": "Recheck in 12 months only if the business asks for it, or if the federal order is withdrawn.",
-    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
-  }
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used.",
+    "board_about": "An AI chat service and programming interface that staff might use. Anything typed in would be stored in China.",
+    "board_risks": [
+      {
+        "risk": "A U.S. federal order bars DeepSeek products from federal agencies as a supply chain risk",
+        "action": "We do not approve it; the service is blocked."
+      },
+      {
+        "risk": "Anything staff type in is stored in China under Chinese law",
+        "action": "We block the web, app and programming interface, and point staff to approved AI tools."
+      },
+      {
+        "risk": "In January 2025 DeepSeek left a database of user chats and keys open to the internet",
+        "action": "No action available from our side; this supports the block."
+      }
+    ],
+    "board_conditions": []
+  },
+  "reassess_by": "2027-12-18"
 }

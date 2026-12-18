@@ -1450,6 +1450,23 @@
     "obligations_text": "If any Kaspersky software is installed, remove and replace it. Screen every vendor against the Consolidated Screening List, not only OFAC.",
     "contract_clauses": "Not applicable: prohibited.",
     "reassess_note": "Only if the U.S. actions are withdrawn.",
-    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
-  }
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used.",
+    "board_about": "Antivirus and endpoint protection software for our computers.",
+    "board_risks": [
+      {
+        "risk": "Three Kaspersky companies are on the U.S. Commerce restricted list",
+        "action": "We do not approve it."
+      },
+      {
+        "risk": "U.S. law has banned Kaspersky sales since July 2024 and updates since September 2024",
+        "action": "Any Kaspersky software found is removed and replaced."
+      },
+      {
+        "risk": "Twelve Kaspersky executives are under U.S. Treasury sanctions",
+        "action": "We now screen key officers as well as company names for every vendor."
+      }
+    ],
+    "board_conditions": []
+  },
+  "reassess_by": "2027-12-18"
 }
