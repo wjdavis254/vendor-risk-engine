@@ -259,3 +259,27 @@ def test_vendor_domain_for_security_contact_and_trust_center():
     r = recon.run(d, vendor_domain="example.com", net=n, now=NOW)
     assert r.answers["RC-04"][0] == "Yes" and r.trust_center["found"]
     assert r.raw["vendor_domain"] == "example.com"
+
+
+def test_bounty_page_is_not_a_trust_center():
+    n = good_net()
+    del n.http["https://www.example.com/trust"]
+    n.http["https://example.com/"].body = '<a href="/security">Trust and security</a>'
+    n.http["https://www.example.com/security"] = Http(
+        200, {}, "Bug bounty: we trust researchers. ISO and compliance programs.", "https://www.example.com/security")
+    r = recon.run("example.com", net=n, now=NOW)
+    assert not r.trust_center["found"]
+    assert "no trust center content" in r.trust_center["tried"]["www.example.com/security"]
+
+
+def test_blocked_home_page_named_in_rc04():
+    n = good_net()
+    del n.http["https://example.com/.well-known/security.txt"]
+    n.http["https://example.com/"] = Http(403, {}, "", "https://www.example.com/")
+    c = recon.run("example.com", net=n, now=NOW).answers["RC-04"][1]
+    assert "home page could not be read (status 403)" in c
+
+
+def test_caa_without_quotes():
+    c = recon.run("example.com", net=good_net(), now=NOW).answers["RC-09"][1]
+    assert c == "CAA at example.com: 0 issue digicert.com"

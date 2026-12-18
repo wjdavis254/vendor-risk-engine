@@ -54,6 +54,8 @@ TRUST_PLATFORMS = ("safebase.io", "trust.page", "vanta.com", "conveyor.com", "wh
                    "drata.com", "secureframe.com", "trustcloud.ai", "sprinto.com")
 TRUST_LINK = re.compile(r"""<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""", re.I | re.S)
 TRUST_TEXT = re.compile(r"trust\s*(center|centre|portal|hub)|security\s*(portal|center)|\btrust\b", re.I)
+# a page only counts as a trust center if it calls itself one; a bug bounty or disclosure page does not
+TRUST_PAGE = re.compile(r"trust\s*(center|centre|portal|hub)|service\s*trust\s*portal|security\s*(and|&)\s*compliance\s*(center|portal)", re.I)
 DISCLOSURE_TEXT = re.compile(r"(vulnerability|responsible|coordinated)\s+disclosure|bug\s*bounty|"
                              r"report\s+a\s+(security\s+)?vulnerability|hackerone|bugcrowd", re.I)
 
@@ -220,7 +222,7 @@ def check_caa(net, domain):
     for d in _parents(domain):
         caa, _ = _records(net, d, "CAA")
         if caa:
-            return "Yes", f"CAA at {d}: " + "; ".join(sorted(caa)[:4]), None
+            return "Yes", f"CAA at {d}: " + "; ".join(sorted(c.replace('"', '') for c in caa)[:4]), None
     return "No", "No CAA record", None
 
 
@@ -317,21 +319,21 @@ def check_security_txt(net, domain, home: Http | None):
         for href, text in TRUST_LINK.findall(home.body):
             if DISCLOSURE_TEXT.search(text) or DISCLOSURE_TEXT.search(href):
                 return "Yes", f"No valid security.txt; disclosure link on home page: {_short(urllib.parse.urljoin(home.url, href))}", None
-    return None, ("No valid security.txt and no disclosure link on the home page. "
+    seen = ("no disclosure link on the home page" if home and home.status == 200 and home.body
+            else f"home page could not be read (status {home.status if home else 'none'}), so links were not checked")
+    return None, (f"No valid security.txt; {seen}. "
                   "Assessor to search the site; No if none, Partial if only a general or abuse contact"), None
 
 
 def discover_trust_center(net, domain, home: Http | None, sectxt: Http | None):
     """Unscored. Finds a trust center and lists the documents it names."""
-    cands = []
-    if sectxt and sectxt.body:
-        cands += re.findall(r"^(?:policy|acknowledgments|canonical):\s*(\S+)", sectxt.body, re.M | re.I)
+    cands = [f"https://trust.{domain}/", f"https://servicetrust.{domain}/", f"https://trustcenter.{domain}/"]
     if home and home.body:
         for href, text in TRUST_LINK.findall(home.body):
             plain = re.sub(r"<[^>]+>", " ", text)
             if TRUST_TEXT.search(plain) or any(p in href for p in TRUST_PLATFORMS):
                 cands.append(urllib.parse.urljoin(home.url, href))
-    cands += [f"https://trust.{domain}/", f"https://servicetrust.{domain}/", f"https://{domain}/trust",
+    cands += [f"https://{domain}/trust",
               f"https://www.{domain}/trust", f"https://www.{domain}/trust-center", f"https://{domain}/trust-center",
               f"https://security.{domain}/", f"https://www.{domain}/security"]
     seen, tried = set(), {}
@@ -341,10 +343,10 @@ def discover_trust_center(net, domain, home: Http | None, sectxt: Http | None):
         seen.add(url)
         r = net.get(url)
         if r.status != 200 or not r.body:
-            tried[_short(url)] = str(r.status or "no answer")
+            tried[_short(url)] = str(r.status) if r.status else "no answer: " + (r.error or "")[:60]
             continue
         text = re.sub(r"<[^>]+>", " ", r.body)
-        if not (TRUST_TEXT.search(text) and re.search(r"SOC\s*[23]|ISO|complian|certif", text, re.I)):
+        if not (TRUST_PAGE.search(text) and re.search(r"SOC\s*[23]|ISO|complian|certif", text, re.I)):
             tried[_short(url)] = "page has no trust center content (it may need a browser to render)"
             continue
         listed = [k for k, p in AUDIT_WORDS.items() if re.search(p, text, re.I)]
@@ -352,7 +354,8 @@ def discover_trust_center(net, domain, home: Http | None, sectxt: Http | None):
             listed.remove("SOC 2 Type I")
         other = [k for k, p in OTHER_DOCS.items() if re.search(p, text, re.I)]
         gated = bool(re.search(r"request\s+access|non[- ]disclosure|\bNDA\b|sign\s+in\s+to\s+view", text, re.I))
-        return {"found": True, "url": r.url, "documents_listed": listed, "other": other, "gated": gated}
+        return {"found": True, "url": r.url, "documents_listed": listed, "other": other, "gated": gated,
+                "tried": tried}
     return {"found": False, "tried": tried}
 
 
