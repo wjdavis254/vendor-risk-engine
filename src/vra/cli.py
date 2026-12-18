@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--outdir", help="folder for the three files (default: next to the record)")
     r.set_defaults(func=_report)
 
-    v = sub.add_parser("validate", help="check a record against schema 1.2.0")
+    v = sub.add_parser("validate", help="check a record against schema 1.2.1")
     v.add_argument("path")
     v.add_argument("--draft", action="store_true", help="allow a record with no score yet")
     v.set_defaults(func=_validate)
