@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/vendor-risk/assessment-record/1.2.0",
+  "$id": "https://example.invalid/vendor-risk/assessment-record/1.2.1",
   "title": "Vendor Risk Assessment record",
-  "description": "The single machine-readable record of one assessment. Every connector reads only this record. Version 1.1.0 (draft, 2026-12-18).",
+  "description": "The single machine-readable record of one assessment. Every connector reads only this record. Version 1.2.1 (2026-12-18): adds the optional 'report' object for the report's plain-language text.",
   "type": "object",
   "required": [
     "schema_version",
@@ -24,7 +24,8 @@
       "enum": [
         "1.0.0",
         "1.1.0",
-        "1.2.0"
+        "1.2.0",
+        "1.2.1"
       ]
     },
     "assessment_id": {
@@ -560,6 +561,71 @@
         "checked_at": {
           "type": "string",
           "format": "date-time"
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "description": "Report-only text written by the assessor; never scored.",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence_reviewed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "obligations_text": {
+          "type": "string"
+        },
+        "contract_clauses": {
+          "type": "string"
+        },
+        "reassess_note": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string",
+          "description": "A line shown under the title, such as a pilot or test notice."
         }
       }
     }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.2.1",
   "assessment_id": "63056811-15e2-4583-8a13-188bcfe197b9",
   "tenant_id": "bill-davis-test",
   "report_version": "1.2",
@@ -1380,5 +1380,76 @@
     "reason": "Agrees with engine: BIS Entity List, U.S. sales and update ban, OFAC sanctions on executives. Remove any Kaspersky software.",
     "override": false,
     "decision_date": "2026-12-18"
+  },
+  "report": {
+    "summary": "Kaspersky must not be approved. Three Kaspersky companies are on the U.S. Commerce Entity List, U.S. sales have been banned since July 2024 and updates since September 2024, and Treasury has sanctioned 12 of its executives. Its security audits are real but cover only narrow parts of the business. The key lesson for the engine: a sanctions search on OFAC alone found nothing; the Consolidated Screening List found all three entities.",
+    "profile": [
+      {
+        "item": "Legal entity",
+        "detail": "AO Kaspersky Lab (Moscow, Russia); U.S. arm Kaspersky Lab, Inc.; not checked against a registry"
+      },
+      {
+        "item": "Service in scope",
+        "detail": "Kaspersky Endpoint Security for Business as our endpoint protection on all laptops and servers (pilot assumption)"
+      },
+      {
+        "item": "Data handled",
+        "detail": "File samples, URLs, and device telemetry through KSN"
+      },
+      {
+        "item": "Access into our environment",
+        "detail": "Kernel-level agent on every device; vendor-supplied updates"
+      },
+      {
+        "item": "Data locations",
+        "detail": "Switzerland, Germany, Canada, and Russia per ISO scope"
+      },
+      {
+        "item": "Subprocessors",
+        "detail": "Not reviewed"
+      }
+    ],
+    "evidence_reviewed": [
+      {
+        "document": "BIS Final Determination and Kaspersky page",
+        "type": "Government order",
+        "date": "June 2024",
+        "notes": "No new U.S. sales after 2024-07-20; no updates after 2024-09-29"
+      },
+      {
+        "document": "BIS Entity List additions",
+        "type": "Federal Register 89 FR 52362",
+        "date": "2024-06-24",
+        "notes": "AO Kaspersky Lab, OOO Kaspersky Group, Kaspersky Labs Limited"
+      },
+      {
+        "document": "Treasury press release JY2420",
+        "type": "Government release",
+        "date": "2024-06-21",
+        "notes": "12 executives designated; company not designated"
+      },
+      {
+        "document": "FCC Covered List",
+        "type": "Government list",
+        "date": "2022 and 2024",
+        "notes": "Kaspersky products and services listed"
+      },
+      {
+        "document": "Kaspersky SOC 2 and ISO press releases",
+        "type": "Vendor statements of audits",
+        "date": "Oct and Nov 2025",
+        "notes": "Narrow scopes; reports not seen"
+      },
+      {
+        "document": "Consolidated Screening List search",
+        "type": "Government search tool",
+        "date": "2026-12-18",
+        "notes": "3 Entity List hits"
+      }
+    ],
+    "obligations_text": "If any Kaspersky software is installed, remove and replace it. Screen every vendor against the Consolidated Screening List, not only OFAC.",
+    "contract_clauses": "Not applicable: prohibited.",
+    "reassess_note": "Only if the U.S. actions are withdrawn.",
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
   }
 }

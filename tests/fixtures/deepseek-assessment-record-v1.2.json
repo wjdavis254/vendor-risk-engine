@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.2.1",
   "assessment_id": "a65fb6a4-5236-4443-890f-b5175eed2626",
   "tenant_id": "bill-davis-test",
   "report_version": "1.2",
@@ -808,7 +808,7 @@
       "question_id": "BR-03",
       "answer": "No",
       "label": "Contract commitment",
-      "vendor_comment": "DeepSeek Terms of Use (updated 2026-03-27) \u00a78.3: service provided 'as is' and 'as available'; no uptime commitment."
+      "vendor_comment": "DeepSeek Terms of Use (updated 2026-03-27) §8.3: service provided 'as is' and 'as available'; no uptime commitment."
     },
     {
       "question_id": "BR-04",
@@ -1155,7 +1155,7 @@
       "severity": "High",
       "label": "Contract commitment",
       "source": {
-        "check": "Privacy Policy: 'directly collect, process and store your Personal Data in People's Republic of China'; Terms \u00a710.1: 'the laws of the People's Republic of China in the mainland'",
+        "check": "Privacy Policy: 'directly collect, process and store your Personal Data in People's Republic of China'; Terms §10.1: 'the laws of the People's Republic of China in the mainland'",
         "checked_at": "2026-12-18T18:00:00Z"
       },
       "why_it_matters": "Internal business information pasted into the tool leaves our control and our legal reach; disputes go to a court in Hangzhou.",
@@ -1181,7 +1181,7 @@
       "severity": "Medium",
       "label": "Contract commitment",
       "source": {
-        "check": "Terms of Use \u00a74.3: inputs used 'to a minimal extent'; opt-out setting 'Improve the model for everyone'",
+        "check": "Terms of Use §4.3: inputs used 'to a minimal extent'; opt-out setting 'Improve the model for everyone'",
         "checked_at": "2026-12-18T18:00:00Z"
       },
       "why_it_matters": "Confidential text could end up in model training unless every user turns the setting off.",
@@ -1194,7 +1194,7 @@
       "severity": "Medium",
       "label": "Contract commitment",
       "source": {
-        "check": "Terms of Use \u00a78.3: 'AS IS' and 'AS AVAILABLE'; \u00a78.4: cap 'ONE HUNDRED DOLLARS ($100)'",
+        "check": "Terms of Use §8.3: 'AS IS' and 'AS AVAILABLE'; §8.4: cap 'ONE HUNDRED DOLLARS ($100)'",
         "checked_at": "2026-12-18T18:00:00Z"
       },
       "why_it_matters": "We would have no assurance and no remedy if our data were exposed.",
@@ -1394,5 +1394,70 @@
     "reason": "Agrees with engine: federal FASCSA exclusion order, data stored in the PRC, Jan 2025 open database, no contract protections. Block app and API.",
     "override": false,
     "decision_date": "2026-12-18"
+  },
+  "report": {
+    "summary": "DeepSeek should not be approved. Prompts and files would be stored in the People's Republic of China under PRC law, the U.S. federal government has ordered its products removed from civilian agencies, and in January 2025 it left a production database with user chats and API keys open to the internet. It publishes no audit, offers no data processing agreement or breach notice, trains on inputs by default, and caps its liability at $100.",
+    "profile": [
+      {
+        "item": "Legal entity",
+        "detail": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd. (Hangzhou, PRC); per its privacy policy"
+      },
+      {
+        "item": "Service in scope",
+        "detail": "DeepSeek chat app and API used by staff for drafting and coding help; prompts may contain internal business information (pilot assumption)"
+      },
+      {
+        "item": "Data handled",
+        "detail": "Prompts, uploaded files, chat history, account and device data"
+      },
+      {
+        "item": "Access into our environment",
+        "detail": "None"
+      },
+      {
+        "item": "Data locations",
+        "detail": "People's Republic of China"
+      },
+      {
+        "item": "Subprocessors",
+        "detail": "Not named; shared with service providers and corporate group, including for model training"
+      }
+    ],
+    "evidence_reviewed": [
+      {
+        "document": "DeepSeek Privacy Policy",
+        "type": "Vendor policy (public)",
+        "date": "2026-02-10",
+        "notes": "Data stored in the PRC; shared with group and authorities"
+      },
+      {
+        "document": "DeepSeek Terms of Use",
+        "type": "Contract (click-through)",
+        "date": "2026-03-27",
+        "notes": "PRC law; training on inputs by default; $100 liability cap"
+      },
+      {
+        "document": "DHS FASCSA exclusion and removal order",
+        "type": "Government order",
+        "date": "91 FR 66346, 2026-10-20",
+        "notes": "Removal from federal civilian agencies"
+      },
+      {
+        "document": "Wiz Research report",
+        "type": "Security research",
+        "date": "2025-01-29",
+        "notes": "Open database with chat history and API keys"
+      },
+      {
+        "document": "OFAC SDN search",
+        "type": "Government list",
+        "date": "2026-12-18",
+        "notes": "No match"
+      }
+    ],
+    "obligations_text": "Block chat.deepseek.com, api.deepseek.com, and the mobile apps through web filtering and device management; tell staff not to use DeepSeek for work and point them to approved AI tools; check that no approved vendor builds on DeepSeek models through its hosted API.",
+    "contract_clauses": "Not applicable: do not contract.",
+    "reassess_note": "Recheck in 12 months only if the business asks for it, or if the federal order is withdrawn.",
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
   }
 }

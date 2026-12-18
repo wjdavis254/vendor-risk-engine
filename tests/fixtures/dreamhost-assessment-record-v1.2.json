@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.2.1",
   "assessment_id": "8d0fdaec-59b2-435a-b402-6d99709c0e5f",
   "tenant_id": "bill-davis-test",
   "report_version": "1.2",
@@ -299,7 +299,7 @@
       "severity": "Low",
       "label": "Vendor claim",
       "source": {
-        "check": "Customer DPA \u00a74: 'Company shall notify Customer without undue delay'",
+        "check": "Customer DPA §4: 'Company shall notify Customer without undue delay'",
         "checked_at": "2026-12-18T18:00:00Z"
       },
       "why_it_matters": "An open-ended notice period can delay our response.",
@@ -312,7 +312,7 @@
       "severity": "Low",
       "label": "Vendor claim",
       "source": {
-        "check": "Customer DPA \u00a76: 'Company may transfer and Process Customer Data anywhere in the world'; Data center FAQs list Amsterdam and Singapore",
+        "check": "Customer DPA §6: 'Company may transfer and Process Customer Data anywhere in the world'; Data center FAQs list Amsterdam and Singapore",
         "checked_at": "2026-12-18T18:00:00Z"
       },
       "why_it_matters": "Data location decides which laws apply.",
@@ -409,5 +409,64 @@
     "reason": "Agrees with engine: breach disclosed and fixed; conditions on MFA, own backups, breach follow-up.",
     "override": false,
     "decision_date": "2026-12-18"
+  },
+  "report": {
+    "summary": "DreamHost is fine for a low-risk public website if conditions are met. It suffered a two-month intrusion in 2026 that exposed FTP/SFTP and some webmail passwords. It publishes no SOC 2 or ISO 27001 report, and its email has no MFA. Most of its controls rest on its own contract statements. Conditions: rotate all DreamHost credentials, use SFTP keys and panel MFA, keep business email elsewhere, and ask for the audit summary its DPA offers.",
+    "profile": [
+      {
+        "item": "Legal entity",
+        "detail": "New Dream Network, LLC (DreamHost); not checked against a state registry"
+      },
+      {
+        "item": "Service in scope",
+        "detail": "Shared web hosting, DNS, FTP/SFTP for our public website (pilot assumption, confirmed by Bill)"
+      },
+      {
+        "item": "Data handled",
+        "detail": "Public website content; contact-form personal data (assumed)"
+      },
+      {
+        "item": "Access into our environment",
+        "detail": "None"
+      },
+      {
+        "item": "Data locations",
+        "detail": "Ashburn VA, Hillsboro OR, Amsterdam, Singapore; DPA allows subprocessor locations"
+      },
+      {
+        "item": "Subprocessors",
+        "detail": "Listed in the control panel; 5 days' notice of changes"
+      }
+    ],
+    "evidence_reviewed": [
+      {
+        "document": "Customer Data Processing Addendum",
+        "type": "Contract (public)",
+        "date": "Current online version",
+        "notes": "Breach notice without undue delay; subprocessors in panel; Schedule B security measures; audit summary on request"
+      },
+      {
+        "document": "October security incident notice",
+        "type": "Vendor notice",
+        "date": "2026-10-29",
+        "notes": "Intrusion about Aug 2026 to 2026-10-23 via File Manager software"
+      },
+      {
+        "document": "Secure Hosting Alliance press release",
+        "type": "Press release",
+        "date": "2025-10-08",
+        "notes": "Certification announced; auditor not named"
+      },
+      {
+        "document": "Help center: MFA FAQs; Data center FAQs",
+        "type": "Help articles",
+        "date": "Current",
+        "notes": "Panel MFA optional; email has no MFA; four data center regions"
+      }
+    ],
+    "obligations_text": "Keep panel MFA on, use SFTP keys, keep CMS and plugins patched, and keep our own backups of site content.",
+    "contract_clauses": "Standard click-through terms apply to this service level. If the scope grows, ask for breach notice within 72 hours and confirmation of U.S.-only hosting.",
+    "reassess_note": "At renewal, at most by 2029-12-18; at once if DreamHost reports another breach, changes ownership, or our use grows beyond a public website.",
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.2.1",
   "assessment_id": "e07f289b-a87d-48e7-85da-254c2d5ce47f",
   "tenant_id": "bill-davis-test",
   "report_version": "1.2",
@@ -1294,5 +1294,76 @@
     "reason": "Agrees with engine: FedRAMP Moderate and strong DPA; conditions on phishing-resistant admin MFA, audit logging, own backups, reading the SOC 2 report.",
     "override": false,
     "decision_date": "2026-12-18"
+  },
+  "report": {
+    "summary": "Microsoft 365 can be approved with conditions. It holds a FedRAMP Moderate authorization, commits by contract to 72-hour breach notice, encryption at rest and in transit, and six months' notice of new subprocessors, and its own mail and web settings are strong. Against that: confirmed nation-state intrusions in 2023 and 2024, a tenant metadata exposure in November 2026, and audit reports we have not yet read. As a High-tier vendor it got the full question set; much of it rests on Microsoft's own documents.",
+    "profile": [
+      {
+        "item": "Legal entity",
+        "detail": "Microsoft Corporation (Redmond, WA); not checked against a state registry"
+      },
+      {
+        "item": "Service in scope",
+        "detail": "Microsoft 365 business suite: Exchange Online, SharePoint, OneDrive, Teams, and Entra ID sign-in (pilot assumption)"
+      },
+      {
+        "item": "Data handled",
+        "detail": "Email, files, chats, calendars, and identities (assumed)"
+      },
+      {
+        "item": "Access into our environment",
+        "detail": "Runs our identity provider and tenant administration"
+      },
+      {
+        "item": "Data locations",
+        "detail": "Customer's Geo per the Product Terms (United States assumed)"
+      },
+      {
+        "item": "Subprocessors",
+        "detail": "Public list; 6 months' notice (30 days for AI subprocessors); can terminate if we object"
+      }
+    ],
+    "evidence_reviewed": [
+      {
+        "document": "FedRAMP Marketplace listing MSO365MT",
+        "type": "Government register",
+        "date": "Checked 2026-12-18",
+        "notes": "FedRAMP Moderate, Rev5, 97 authorizations"
+      },
+      {
+        "document": "Microsoft Products and Services DPA",
+        "type": "Contract (public)",
+        "date": "November 2026",
+        "notes": "72-hour breach notice; 6-month subprocessor notice; 90-day export"
+      },
+      {
+        "document": "Microsoft Learn assurance articles",
+        "type": "Vendor documentation",
+        "date": "Current",
+        "notes": "Vulnerability timelines, Lockbox, screening, resiliency"
+      },
+      {
+        "document": "SOC 2 Type 2 and ISO 27001 listings",
+        "type": "Vendor web page",
+        "date": "Current",
+        "notes": "Reports behind Service Trust Portal sign-in; not seen"
+      },
+      {
+        "document": "BleepingComputer and Cybernews",
+        "type": "Press",
+        "date": "2026-11-21 and 2026-11-23",
+        "notes": "Entra Connect Health metadata exposure"
+      },
+      {
+        "document": "CSRB report on Storm-0558",
+        "type": "Government report",
+        "date": "April 2024",
+        "notes": "Chain of security failures at Microsoft"
+      }
+    ],
+    "obligations_text": "Require phishing-resistant MFA for all our admins; turn on Customer Lockbox if our license allows; keep unified audit logging on and review it; back up mail and files ourselves or buy Microsoft 365 Backup; keep tenant contact details current so breach notices reach us; review Service Health and Message Center weekly.",
+    "contract_clauses": "Standard Microsoft terms and DPA apply; no changes expected at our size. Download the SOC 2 report and bridge letter from the Service Trust Portal yearly.",
+    "reassess_note": "Every 12 months (High tier), by 2027-12-18; sooner if Microsoft reports a breach affecting our tenant.",
+    "notice": "Pilot run on public information and live checks only (method v1.2). Scope and tier factors are assumptions for testing; no Fluence data was used."
   }
 }

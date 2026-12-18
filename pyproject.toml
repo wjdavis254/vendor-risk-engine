@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Vendor Risk Assessment Engine (workstation package)"
 requires-python = ">=3.12"
 license = {text = "Proprietary. Copyright Bill Davis. All rights reserved."}
-dependencies = ["jsonschema>=4.21"]
+dependencies = ["jsonschema>=4.21", "openpyxl>=3.1", "python-docx>=1.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -20,4 +20,4 @@ vra = "vra.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-vra = ["schemas/*.json"]
+vra = ["schemas/*.json", "templates/*.xlsx"]

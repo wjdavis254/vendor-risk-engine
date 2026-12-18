@@ -45,6 +45,15 @@ def _score(a: argparse.Namespace) -> int:
     return 0
 
 
+def _report(a: argparse.Namespace) -> int:
+    from .report import write_all
+    path = Path(a.path)
+    out = write_all(record.load(path), Path(a.outdir) if a.outdir else path.parent)
+    for kind, p in out.items():
+        print(f"{kind}: {p}")
+    return 0
+
+
 def _validate(a: argparse.Namespace) -> int:
     errs = record.errors(record.load(Path(a.path)), draft=a.draft)
     if errs:
@@ -74,6 +83,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("path")
     s.add_argument("--write", action="store_true", help="save score and recommendation into the record")
     s.set_defaults(func=_score)
+
+    r = sub.add_parser("report", help="write the Word report, scoring workbook and JSON record")
+    r.add_argument("path")
+    r.add_argument("--outdir", help="folder for the three files (default: next to the record)")
+    r.set_defaults(func=_report)
 
     v = sub.add_parser("validate", help="check a record against schema 1.2.0")
     v.add_argument("path")
