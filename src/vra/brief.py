@@ -27,6 +27,7 @@ TIER_WORDS = {"Low": "Low importance to us", "Moderate": "Moderate importance to
 RECO_WORDS = {"Approve": "Approve", "Approve with conditions": "Approve with conditions",
               "Reject or escalate": "Do not approve without leadership review",
               "Reject: prohibited party": "Do not approve: the vendor is on a U.S. government restricted list"}
+ONE_PERSON = "Assessed, reviewed and approved by one person (small-team setting); there was no independent review."
 SEV_ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 
 
@@ -92,6 +93,8 @@ def write_brief_docx(rec: dict, path: Path) -> None:
     p.add_run("Decision: ").bold = True
     if signed:
         p.add_run(f"{decision}, by {so['approver']} on {so.get('decision_date', '')}.")
+        if so.get("one_person_review"):
+            p.add_run(" " + ONE_PERSON)
         if so.get("override"):
             p.add_run(" This differs from the engine's recommendation; reason recorded below.")
     else:

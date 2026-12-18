@@ -594,6 +594,10 @@
         "legal_advice": {
           "type": "string",
           "description": "Required to override a 'Reject: prohibited party' recommendation."
+        },
+        "one_person_review": {
+          "type": "boolean",
+          "description": "True when the reviewer and approver were the same person (allowed only when the roles file sets one_person_review)."
         }
       }
     },

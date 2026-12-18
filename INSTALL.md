@@ -16,7 +16,11 @@ Every installation must name at least one person for each role below, plus the o
 | SharePoint admin | Global admin who grants the engine write access to one SharePoint site only | Microsoft 365 global administrator |
 | Site owner | Owns the Third-Party Risk SharePoint site and decides who can read reports | Head of security or compliance |
 
-During Phase 2 testing, Bill Davis holds every role except where a role needs a different person.
+**Small teams.** One person may be assessor, reviewer and approver only if the installer sets `"one_person_review": true` in the roles file. With it false (the default), the engine refuses a sign-off where the reviewer and approver are the same person. When one person does all three, the report and the board brief say so, so readers know there was no independent review.
+
+**Critical-tier vendors still need a second person** as second approver. In a very small organization this can be the owner, the CEO or a board member: they confirm the business decision, not the technical detail.
+
+During Phase 2 testing, Bill Davis holds every role (with `one_person_review` true) except where a role needs a different person.
 
 ## 2. Install the software
 
@@ -29,7 +33,7 @@ During Phase 2 testing, Bill Davis holds every role except where a role needs a 
 ## 3. Name everyone in the roles file
 
 1. Run `vra init`. It creates `%APPDATA%\vra\roles.json` (or the path in `VRA_ROLES`).
-2. Open the file and fill in `organization`, `tenant_id`, and at least one full name under every role in `roles`. Use the same spelling people will use when they sign off.
+2. Open the file and fill in `organization`, `tenant_id`, and at least one full name under every role in `roles`. Set `one_person_review` to true only if one person must assess, review and approve. Use the same spelling people will use when they sign off.
 3. Run `vra init --check`. It must list every role with a name. Fix anything it reports.
 
 Changing who holds a role later: edit the file and run `vra init --check` again. Past assessments keep the names recorded at the time.

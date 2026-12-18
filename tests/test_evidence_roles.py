@@ -151,3 +151,29 @@ def test_cli_end_to_end(tmp_path, rec, files):
     saved = record.load(path)
     assert saved["evidence_requests"][0]["status"] == "Obtained"
     assert (path.parent / saved["evidence"][-1]["file"]).is_file()
+
+
+def test_same_reviewer_and_approver_refused_by_default(rec):
+    rec["sign_off"]["reviewer"] = "Bill Davis"
+    roles = json.loads(json.dumps(ROLES))
+    roles["roles"]["reviewer"].append("Bill Davis")
+    steps = [c["step"] for c in checklist(rec, rec["recommendation"]) if c["applies"]]
+    rec = tick(rec, steps, rec["recommendation"])
+    args = dict(decision="Approve with conditions", reason="ok", recommendation=rec["recommendation"],
+                residual_risk="Moderate", today=TODAY)
+    with pytest.raises(SignOffError, match="one_person_review"):
+        decide(rec, roles=roles, **args)
+    roles["one_person_review"] = True
+    signed = decide(rec, roles=roles, **args)
+    assert signed["sign_off"]["one_person_review"] is True
+    assert record.errors(signed) == []
+
+
+def test_one_person_review_is_disclosed(rec, tmp_path):
+    from docx import Document
+    from vra.brief import ONE_PERSON, write_brief_docx
+    rec["sign_off"].update(reviewer="Bill Davis", decision="Approve with conditions", reason="ok",
+                           decision_date="2026-12-18", one_person_review=True,
+                           checklist=[{"step": "read-brief", "done": True}])
+    write_brief_docx(rec, tmp_path / "b.docx")
+    assert ONE_PERSON in "\n".join(p.text for p in Document(tmp_path / "b.docx").paragraphs)

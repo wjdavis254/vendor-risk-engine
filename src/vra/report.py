@@ -138,6 +138,9 @@ def write_docx(rec: dict, path: Path, settings: Settings = Settings()) -> None:
     ])
     if so.get("reason"):
         d.add_paragraph("Reason for decision: " + so["reason"])
+    if so.get("one_person_review"):
+        from .brief import ONE_PERSON
+        d.add_paragraph(ONE_PERSON)
 
     d.add_heading("2. Vendor profile and service scope", 1)
     profile = [[p["item"], p.get("detail", "")] for p in rep.get("profile", [])] or [

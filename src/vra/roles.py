@@ -35,8 +35,11 @@ def default_path() -> Path:
 
 def template() -> dict:
     return {"organization": "", "tenant_id": "",
+            "one_person_review": False,
             "roles": {r: [] for r in ROLES},
-            "_help": {r: d for r, d in ROLES.items()}}
+            "_help": {**{r: d for r, d in ROLES.items()},
+                      "one_person_review": "Set true only in small teams where one person must assess, review and "
+                                           "approve. Reports and board briefs then say so."}}
 
 
 def problems(cfg: dict) -> list[str]:

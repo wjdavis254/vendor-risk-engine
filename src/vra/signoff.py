@@ -105,7 +105,11 @@ def decide(rec: dict, *, decision: str, reason: str, recommendation: str, residu
     if roles is not None:
         from .roles import RolesError, require
         try:
-            require(roles, "approver", approver or rec["sign_off"]["approver"])
+            who = approver or rec["sign_off"]["approver"]
+            require(roles, "approver", who)
+            if rec["sign_off"].get("reviewer") == who and not roles.get("one_person_review"):
+                raise SignOffError("the reviewer and approver are the same person; this is allowed only when "
+                                   "the roles file sets one_person_review to true (small teams)")
             second = second_approver or rec["sign_off"].get("second_approver")
             if rec["tiering"]["tier"] == "Critical" and second:
                 require(roles, "second_approver", second)
@@ -137,6 +141,7 @@ def decide(rec: dict, *, decision: str, reason: str, recommendation: str, residu
     if legal_advice:
         so["legal_advice"] = legal_advice
     so.update(decision=decision, reason=reason, override=override, decision_date=today.isoformat())
+    so["one_person_review"] = so.get("reviewer") == so["approver"]
     so.setdefault("review_date", today.isoformat())
     so["based_on"] = {"report_version": rec["report_version"], "recommendation": recommendation,
                       "tier": rec["tiering"]["tier"], **({"residual_risk": residual_risk} if residual_risk else {})}
