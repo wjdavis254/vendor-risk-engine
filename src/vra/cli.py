@@ -193,6 +193,38 @@ def _validate(a: argparse.Namespace) -> int:
     return 0
 
 
+def _recon(a: argparse.Namespace) -> int:
+    import json
+    from . import recon
+    rec = record.load(Path(a.path)) if a.path else None
+    domain = a.domain or (rec or {}).get("vendor", {}).get("domain")
+    if not domain:
+        print("Give --domain (the service domain, where users sign in) or set vendor.domain.", file=sys.stderr)
+        return 2
+    res = recon.run(domain, hosts=a.host, site=a.site, mail_domain=a.mail_domain)
+    for rc, (ans, comment) in res.answers.items():
+        print(f"{rc}  {ans or 'assessor':8}  {comment}")
+    tc = res.trust_center
+    print("Trust center (unscored): " + (f"{tc['url']} names {', '.join(tc['documents_listed'] + tc['other']) or 'no audit documents'}"
+                                         + (" (gated)" if tc.get("gated") else "") if tc["found"] else "none found"))
+    if a.raw:
+        Path(a.raw).write_text(json.dumps(res.raw, indent=2, default=str), encoding="utf-8")
+        print(f"Raw results: {a.raw}")
+    if rec is None or a.dry_run:
+        return 0
+    new, changes = recon.apply(rec, res)
+    errs = record.errors(new, draft=True)
+    if errs:
+        print("\n".join(errs), file=sys.stderr)
+        return 2
+    record.save(new, Path(a.path))
+    print("Changes to the record:")
+    for c in changes:
+        print("  " + c)
+    print(f"Saved {a.path}. Run 'vra score --write' and 'vra report' to update the results.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vra", description="Vendor Risk Assessment Engine")
     p.add_argument("--version", action="version", version=f"vra {__version__}")
@@ -278,6 +310,16 @@ def main(argv: list[str] | None = None) -> int:
     so.add_argument("--second-approver")
     so.add_argument("--legal-advice", help="needed to override a prohibited-party Reject")
     so.set_defaults(func=_signoff)
+
+    rc = sub.add_parser("recon", help="passive outside-in checks RC-01..RC-09 and trust center discovery")
+    rc.add_argument("path", nargs="?", help="record to update (omit to just print)")
+    rc.add_argument("--domain", help="service domain (where users sign in); default vendor.domain")
+    rc.add_argument("--mail-domain", help="domain for SPF, DMARC and MTA-STS (default: --domain)")
+    rc.add_argument("--host", action="append", help="another host for the live certificate check (repeat)")
+    rc.add_argument("--site", help="page to load for HTTPS, HSTS and headers (default https://<domain>/)")
+    rc.add_argument("--raw", help="also save the raw results as JSON")
+    rc.add_argument("--dry-run", action="store_true", help="print only; do not change the record")
+    rc.set_defaults(func=_recon)
 
     v = sub.add_parser("validate", help="check a record against schema 1.4.0")
     v.add_argument("path")
