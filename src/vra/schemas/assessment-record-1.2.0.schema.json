@@ -1,0 +1,649 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/vendor-risk/assessment-record/1.2.0",
+  "title": "Vendor Risk Assessment record",
+  "description": "The single machine-readable record of one assessment. Every connector reads only this record. Version 1.1.0 (draft, 2026-12-18).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "tenant_id",
+    "report_version",
+    "vendor",
+    "tiering",
+    "question_set",
+    "answers",
+    "findings",
+    "score",
+    "recommendation",
+    "sign_off"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ]
+    },
+    "assessment_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Customer tenant. Every record carries it; queries must filter on it."
+    },
+    "report_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "assessment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "assessor": {
+      "type": "string"
+    },
+    "vendor": {
+      "type": "object",
+      "required": [
+        "name",
+        "service_in_scope"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "legal_entity": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Primary web and mail domain used for recon."
+        },
+        "ownership": {
+          "type": "string"
+        },
+        "service_in_scope": {
+          "type": "string"
+        },
+        "data_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_locations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subprocessors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tiering": {
+      "type": "object",
+      "required": [
+        "factors",
+        "total",
+        "tier"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "factors": {
+          "type": "object",
+          "required": [
+            "data",
+            "access",
+            "criticality",
+            "regulatory",
+            "replaceability",
+            "location"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "data": {
+              "$ref": "#/$defs/factor"
+            },
+            "access": {
+              "$ref": "#/$defs/factor"
+            },
+            "criticality": {
+              "$ref": "#/$defs/factor"
+            },
+            "regulatory": {
+              "$ref": "#/$defs/factor"
+            },
+            "replaceability": {
+              "$ref": "#/$defs/factor"
+            },
+            "location": {
+              "$ref": "#/$defs/factor"
+            }
+          }
+        },
+        "government_data": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "tier": {
+          "$ref": "#/$defs/tier"
+        },
+        "override_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "question_set": {
+      "type": "object",
+      "required": [
+        "version",
+        "set"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "set": {
+          "enum": [
+            "Baseline",
+            "Core",
+            "Full"
+          ]
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional add-on modules, for example government-cui or ai-services."
+        }
+      }
+    },
+    "recon": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "result",
+          "label",
+          "checked_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "source": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "name",
+          "type",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "SOC 2 Type II",
+              "SOC 2 Type I",
+              "ISO 27001 certificate",
+              "Statement of Applicability",
+              "Pen test summary",
+              "Policy",
+              "Insurance certificate",
+              "Questionnaire",
+              "Bridge letter",
+              "Other"
+            ]
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Hash of the stored file, so quotes can be checked against it."
+          },
+          "nda": {
+            "type": "boolean"
+          },
+          "carve_outs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "user_entity_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "answer",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,3}-[0-9]{2}$"
+          },
+          "answer": {
+            "enum": [
+              "Yes",
+              "No",
+              "Partial",
+              "Not applicable",
+              "No answer"
+            ]
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "vendor_comment": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "finding_id",
+          "title",
+          "severity",
+          "label",
+          "source",
+          "why_it_matters",
+          "how_to_fix",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^F-[0-9]{3}$"
+          },
+          "question_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "Critical",
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "why_it_matters": {
+            "type": "string"
+          },
+          "how_to_fix": {
+            "type": "string"
+          },
+          "fix_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "Agreed fix",
+              "Closed",
+              "Accepted risk"
+            ]
+          }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "description": "Our side's duties, from the vendor's complementary user entity controls.",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "owner"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "required": [
+        "raw",
+        "coverage",
+        "capped",
+        "band",
+        "residual_risk",
+        "domains"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "capped": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "band": {
+          "enum": [
+            "Strong",
+            "Adequate",
+            "Weak",
+            "Poor"
+          ]
+        },
+        "residual_risk": {
+          "enum": [
+            "Low",
+            "Moderate",
+            "High",
+            "Critical"
+          ]
+        },
+        "key_controls_contradicted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_tested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "domain",
+              "score",
+              "coverage"
+            ],
+            "properties": {
+              "domain": {
+                "type": "string"
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "coverage": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "settings_version": {
+          "type": "string",
+          "description": "Which weights, thresholds and matrix produced this score."
+        }
+      }
+    },
+    "recommendation": {
+      "enum": [
+        "Approve",
+        "Approve with conditions",
+        "Reject or escalate",
+        "Reject: prohibited party"
+      ]
+    },
+    "sign_off": {
+      "type": "object",
+      "required": [
+        "reviewer",
+        "approver",
+        "decision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "type": "string"
+        },
+        "review_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "approver": {
+          "type": "string"
+        },
+        "second_approver": {
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "Pending",
+            "Approve",
+            "Approve with conditions",
+            "Reject"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "override": {
+          "type": "boolean"
+        },
+        "decision_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "reassess_by": {
+      "type": "string",
+      "format": "date"
+    },
+    "screening": {
+      "type": "object",
+      "description": "Restricted-party and U.S. prohibition screening (method v1.2). A hit forces 'Reject: prohibited party'.",
+      "required": [
+        "hit",
+        "lists_checked",
+        "checked_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hit": {
+          "type": "boolean"
+        },
+        "lists_checked": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "names_searched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "details": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "factor": {
+      "type": "object",
+      "required": [
+        "score"
+      ],
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "tier": {
+      "enum": [
+        "Critical",
+        "High",
+        "Moderate",
+        "Low"
+      ]
+    },
+    "label": {
+      "enum": [
+        "Verified",
+        "Audit evidence",
+        "Contract commitment",
+        "Third-party record",
+        "Vendor claim",
+        "Contradicted",
+        "Not tested"
+      ],
+      "description": "Confidence: Verified 1.0, Audit evidence 0.9, Contract commitment 0.7 (binding term such as a DPA), Third-party record 0.7, Vendor claim 0.5, Contradicted scored as No, Not tested excluded."
+    },
+    "source": {
+      "type": "object",
+      "description": "Where a point came from. An evidence quote needs evidence_id, page and quote; a live check needs check and checked_at.",
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_verified": {
+          "type": "boolean",
+          "description": "Set by the deterministic quote check, never by the model."
+        },
+        "check": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "evidence_id",
+            "page",
+            "quote"
+          ]
+        },
+        {
+          "required": [
+            "check",
+            "checked_at"
+          ]
+        }
+      ]
+    }
+  }
+}

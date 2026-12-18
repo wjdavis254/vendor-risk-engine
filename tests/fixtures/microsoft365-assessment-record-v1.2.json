@@ -1,0 +1,1298 @@
+{
+  "schema_version": "1.2.0",
+  "assessment_id": "e07f289b-a87d-48e7-85da-254c2d5ce47f",
+  "tenant_id": "bill-davis-test",
+  "report_version": "1.2",
+  "assessment_date": "2026-12-18",
+  "assessor": "Claude for Bill Davis",
+  "vendor": {
+    "name": "Microsoft 365",
+    "legal_entity": "Microsoft Corporation (Redmond, WA); not checked against a state registry",
+    "service_in_scope": "Microsoft 365 business suite: Exchange Online, SharePoint, OneDrive, Teams, and Entra ID sign-in (pilot assumption)"
+  },
+  "tiering": {
+    "factors": {
+      "data": {
+        "score": 2,
+        "reason": "Email, files, chats, and staff identities; may include confidential business and personal data"
+      },
+      "access": {
+        "score": 3,
+        "reason": "Runs our sign-in (Entra ID) and holds admin control of the tenant"
+      },
+      "criticality": {
+        "score": 3,
+        "reason": "An outage stops email, files, Teams, and sign-in at once"
+      },
+      "regulatory": {
+        "score": 1,
+        "reason": "General privacy law; no regulated data assumed in the pilot"
+      },
+      "replaceability": {
+        "score": 2,
+        "reason": "Moving off Microsoft 365 would take months"
+      },
+      "location": {
+        "score": 0,
+        "reason": "U.S. company, publicly traded (NASDAQ: MSFT)"
+      }
+    },
+    "government_data": false,
+    "total": 11,
+    "tier": "High"
+  },
+  "question_set": {
+    "version": "1.1-draft",
+    "set": "Full"
+  },
+  "recon": [
+    {
+      "check": "Website TLS and HSTS (service domain microsoftonline.com)",
+      "result": "login.microsoftonline.com: HSTS 1 year with includeSubDomains",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certificates (live handshake, 6 hosts)",
+      "result": "login.microsoftonline.com to 2027-03-15; outlook.office.com (DigiCert) to 2027-04-29; www.office.com to 2027-03-08; admin.microsoft.com to 2027-03-11; microsoft.sharepoint.com to 2027-01-18; www.microsoft.com to 2027-01-17. All TLS 1.3, chains valid.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Security headers",
+      "result": "login.microsoftonline.com: XFO DENY, nosniff, Referrer-Policy, CSP report-only",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "security.txt and disclosure",
+      "result": "RFC 9116 file with MSRC contact, PGP, Expires 2027-10-27, CVD and bounty policies",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "SPF",
+      "result": "microsoftonline.com -all (hard fail)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DMARC",
+      "result": "microsoftonline.com p=reject, pct=100",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "MTA-STS and TLS-RPT",
+      "result": "microsoftonline.com: not published (microsoft.com: enforce mode)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DNSSEC and CAA",
+      "result": "microsoftonline.com: no DS; CAA limits issuance to 4 CAs",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Mail provider",
+      "result": "Exchange Online Protection",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Breach history",
+      "result": "Storm-0558 (2023); Midnight Blizzard (2024); Entra Connect Health metadata exposure (Nov 2026)",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certifications",
+      "result": "FedRAMP Moderate (MSO365MT, Rev5, 97 agency authorizations); SOC 2 Type 2 and ISO 27001:2022 listed (reports behind sign-in)",
+      "label": "Audit evidence",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Sanctions (OFAC SDN search, 'Microsoft', 85% match)",
+      "result": "5 fuzzy matches (MICROSUN, MICROEM, DP MICROCHIP and others, Russia and Iran programs); no true match. SDN list updated 2026-12-18.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "GOV-01",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "security.txt names MSRC as the security contact (secure@microsoft.com page, PGP key, Expires 2027-10-27); a CISO role is publicly named."
+    },
+    {
+      "question_id": "GOV-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen); Microsoft also lists SOC 2 Type 2 (yearly, with bridge letters) and ISO 27001:2022 for Office 365, available on the Service Trust Portal after sign-in."
+    },
+    {
+      "question_id": "GOV-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "No public information."
+    },
+    {
+      "question_id": "GOV-04",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): policy controls in every family (xx-1). Microsoft Products and Services DPA (Nov 2026) commits to ISO 27001, 27002, and 27018."
+    },
+    {
+      "question_id": "GOV-05",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): risk assessment (RA-3). DPA Appendix A: risk assessment before processing."
+    },
+    {
+      "question_id": "GOV-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-07",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Secure Future Initiative (2023 onward): security progress reviewed by senior leadership and tied to executive pay (Microsoft announcements)."
+    },
+    {
+      "question_id": "GOV-08",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Secure Future Initiative progress reports describe large dedicated security engineering staff."
+    },
+    {
+      "question_id": "GOV-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-10",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): continuous monitoring with monthly reporting (CA-7)."
+    },
+    {
+      "question_id": "GOV-11",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: personnel with data access are under confidentiality obligations; acceptable use not stated."
+    },
+    {
+      "question_id": "GOV-12",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Online Services SLA: 99.9% financially backed uptime for the core services."
+    },
+    {
+      "question_id": "GOV-13",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: a TVR Exception Review Board approves or rejects vulnerability exceptions."
+    },
+    {
+      "question_id": "GOV-14",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): plan of action and milestones tracked monthly (CA-5)."
+    },
+    {
+      "question_id": "SC-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): public subprocessor list; 6 months' notice before a new subprocessor gets access (30 days for AI subprocessors); right to terminate without penalty."
+    },
+    {
+      "question_id": "SC-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): supply chain risk management family (SR) in the Rev5 baseline."
+    },
+    {
+      "question_id": "SC-03",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): written contracts limit subprocessors to delivering the service, with obligations no less protective; Microsoft is responsible for their compliance."
+    },
+    {
+      "question_id": "SC-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-06",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft 365 runs in Microsoft's own data centers, inside the FedRAMP and ISO scope."
+    },
+    {
+      "question_id": "SC-07",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): Microsoft is responsible for subprocessors' compliance, so a subprocessor breach falls under Microsoft's 72-hour notice."
+    },
+    {
+      "question_id": "SC-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): component inventory (CM-8). Microsoft Learn assurance docs: scan results compared monthly to a complete asset inventory."
+    },
+    {
+      "question_id": "AM-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: inventory of media holding customer data; data flows not described."
+    },
+    {
+      "question_id": "AM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-04",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): authorization boundary and data flow diagrams are required in the SSP."
+    },
+    {
+      "question_id": "AM-05",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: customer data is classified so access can be restricted."
+    },
+    {
+      "question_id": "AM-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-08",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: automated scripts reconcile scan coverage against inventory."
+    },
+    {
+      "question_id": "RV-01",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: high within 30 days, moderate 90, low 180; no separate critical target published."
+    },
+    {
+      "question_id": "RV-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): vulnerability scanning (RA-5). Microsoft Learn assurance docs: host scans daily, network scans weekly."
+    },
+    {
+      "question_id": "RV-03",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): yearly independent penetration test (CA-8); results not seen."
+    },
+    {
+      "question_id": "RV-04",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "security.txt links MSRC coordinated vulnerability disclosure policy and bug bounty."
+    },
+    {
+      "question_id": "RV-05",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "MSRC and Microsoft Threat Intelligence publish and act on threat intelligence."
+    },
+    {
+      "question_id": "RV-06",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): risk assessment (RA-3)."
+    },
+    {
+      "question_id": "RV-07",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): plan of action and milestones (CA-5)."
+    },
+    {
+      "question_id": "RV-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-09",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: attack simulation (red team) and penetration testing of Microsoft 365."
+    },
+    {
+      "question_id": "RV-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-11",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: TVR dashboard tracks vulnerability metrics over time."
+    },
+    {
+      "question_id": "RV-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): MFA for privileged and network access (IA-2(1),(2)). Microsoft Learn assurance docs: elevated access needs MFA."
+    },
+    {
+      "question_id": "IAM-02",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): least privilege, role-based access with management approval, no standing access to customer data."
+    },
+    {
+      "question_id": "IAM-03",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): access removed at termination (PS-4); exact time not seen."
+    },
+    {
+      "question_id": "IAM-04",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): account management and review (AC-2); review frequency not seen."
+    },
+    {
+      "question_id": "IAM-05",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: separate service team accounts with no standing admin rights; Secure Admin Workstations."
+    },
+    {
+      "question_id": "IAM-06",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: passwords at least 8 characters and renewed regularly; breached-password blocking not stated."
+    },
+    {
+      "question_id": "IAM-07",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: separate identifiers for each person."
+    },
+    {
+      "question_id": "IAM-08",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Secure Admin Workstations and MFA for elevation; phishing-resistant MFA for all admins not confirmed in a document seen."
+    },
+    {
+      "question_id": "IAM-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-10",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: all Lockbox requests and actions are logged; just-in-time, time-limited access."
+    },
+    {
+      "question_id": "IAM-11",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: admin access only from Secure Admin Workstations through a secured gateway."
+    },
+    {
+      "question_id": "IAM-12",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: personnel checks before a service team account is created."
+    },
+    {
+      "question_id": "IAM-13",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: Lockbox needs a second approver who cannot be the requester."
+    },
+    {
+      "question_id": "IAM-14",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: staff must disable admin sessions when leaving a computer; automatic timeout not stated."
+    },
+    {
+      "question_id": "IAM-15",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Entra ID supports federation and SSO with other identity providers."
+    },
+    {
+      "question_id": "IAM-16",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Admin center lists users and roles and can export them."
+    },
+    {
+      "question_id": "AT-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): staff are informed of security procedures; Microsoft Learn assurance docs: role-based training yearly for service engineers. Training at hire for all staff not stated."
+    },
+    {
+      "question_id": "AT-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-03",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: role-based training yearly to keep production eligibility."
+    },
+    {
+      "question_id": "AT-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-05",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: missing training revokes production eligibility automatically."
+    },
+    {
+      "question_id": "PS-01",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: cloud screening before production access, rescreening every two years."
+    },
+    {
+      "question_id": "PS-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-04",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: staff are told the consequences of breaking security rules."
+    },
+    {
+      "question_id": "DP-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): encrypted in transit and at rest by default. Live check: TLS 1.3 on all six hosts."
+    },
+    {
+      "question_id": "DP-02",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): data at rest stored in the customer's Geo per the Product Terms; transfers under SCCs and the Data Privacy Framework."
+    },
+    {
+      "question_id": "DP-03",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft-managed keys by default; Customer Key available on some licenses; rotation interval not seen."
+    },
+    {
+      "question_id": "DP-04",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): data kept 90 days after termination for export, then deleted; no written confirmation."
+    },
+    {
+      "question_id": "DP-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-06",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): customer data encrypted at rest."
+    },
+    {
+      "question_id": "DP-07",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: tenant isolation in Microsoft 365."
+    },
+    {
+      "question_id": "DP-08",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): data between Microsoft data centers is encrypted by default."
+    },
+    {
+      "question_id": "DP-09",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: authorization needed to store data on portable devices; encryption not stated."
+    },
+    {
+      "question_id": "DP-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-11",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): deletion after the business purpose ends and 90 days after termination."
+    },
+    {
+      "question_id": "DP-12",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): no use for profiling, advertising, or market research."
+    },
+    {
+      "question_id": "DP-13",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): encrypted over public networks. Live check: TLS 1.3."
+    },
+    {
+      "question_id": "DP-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): baseline configuration (CM-2, CM-6)."
+    },
+    {
+      "question_id": "SD-02",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Security Development Lifecycle (SDL)."
+    },
+    {
+      "question_id": "SD-03",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): configuration change control (CM-3)."
+    },
+    {
+      "question_id": "SD-04",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "SDL requires static analysis and dependency checks."
+    },
+    {
+      "question_id": "SD-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-09",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): least functionality (CM-7)."
+    },
+    {
+      "question_id": "SD-10",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): flaw remediation (SI-2)."
+    },
+    {
+      "question_id": "SD-11",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: access and use of systems logged with ID, time, and result."
+    },
+    {
+      "question_id": "SD-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-13",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): boundary protection (SC-7)."
+    },
+    {
+      "question_id": "NET-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): boundary protection and separation (SC-7)."
+    },
+    {
+      "question_id": "NET-03",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft 365 front ends are protected by Microsoft's DDoS protection."
+    },
+    {
+      "question_id": "NET-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-05",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): system monitoring (SI-4)."
+    },
+    {
+      "question_id": "NET-06",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: admin access only through secured gateways from Secure Admin Workstations."
+    },
+    {
+      "question_id": "NET-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: anti-malware controls."
+    },
+    {
+      "question_id": "EP-02",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: software policies restrict which applications run on admin workstations."
+    },
+    {
+      "question_id": "EP-03",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Live DNS: microsoft.com mail goes through Exchange Online Protection; DMARC reject."
+    },
+    {
+      "question_id": "EP-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: multiple recovery copies at least weekly, stored apart from primary systems; recovery procedures reviewed every 6 months. Daily backups and restore tests not stated."
+    },
+    {
+      "question_id": "BR-02",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: Exchange, SharePoint, and OneDrive keep replicated live copies and fail over automatically."
+    },
+    {
+      "question_id": "BR-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-04",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: append-only blob storage; SharePoint soft delete for 14 days."
+    },
+    {
+      "question_id": "BR-05",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: copies are redundant within the customer's Geo; a separate region inside the Geo not stated."
+    },
+    {
+      "question_id": "BR-06",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Microsoft Learn assurance docs: SharePoint integrity job checks every site every 14 days."
+    },
+    {
+      "question_id": "BR-07",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "No service RTO or RPO published for the core service; the paid Microsoft 365 Backup add-on states a 10-minute RPO."
+    },
+    {
+      "question_id": "BR-08",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Service Health in the admin center and a public status page."
+    },
+    {
+      "question_id": "LM-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): audit record review and central analysis (AU-6)."
+    },
+    {
+      "question_id": "LM-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: logs verified at least every six months; round-the-clock monitoring not in the contract."
+    },
+    {
+      "question_id": "LM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-04",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): protection of audit information (AU-9)."
+    },
+    {
+      "question_id": "LM-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-08",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): incident handling (IR-4)."
+    },
+    {
+      "question_id": "LM-09",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): time stamps (AU-8)."
+    },
+    {
+      "question_id": "LM-10",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Unified audit log available to the customer."
+    },
+    {
+      "question_id": "IR-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: notice without undue delay and in any event within 72 hours."
+    },
+    {
+      "question_id": "IR-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): incident response plan (IR-8)."
+    },
+    {
+      "question_id": "IR-03",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): incident response testing (IR-3)."
+    },
+    {
+      "question_id": "IR-04",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "Midnight Blizzard (Jan 2024): corporate email, including mail exchanged with customers, stolen. Storm-0558 (2023): customer mailboxes accessed; CSRB report (2024). Entra Connect Health flaw (Nov 2026): tenant metadata exposed. Secure Future Initiative started in response."
+    },
+    {
+      "question_id": "IR-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-06",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026) Appendix A: record of every security breach kept."
+    },
+    {
+      "question_id": "IR-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-08",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): helps the customer with GDPR Article 33 and other notices."
+    },
+    {
+      "question_id": "IR-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-01",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): contingency plan (CP-2). DPA: emergency and contingency plans."
+    },
+    {
+      "question_id": "BC-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "FedRAMP Moderate authorization, Microsoft 365 multitenant (Marketplace MSO365MT, Rev5; listing checked 2026-12-18; SSP and assessment report not seen): yearly contingency plan test (CP-4)."
+    },
+    {
+      "question_id": "BC-03",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Service Health posts updates during incidents."
+    },
+    {
+      "question_id": "BC-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-08",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Post-incident reports are published in Service Health."
+    },
+    {
+      "question_id": "PR-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): GDPR terms, Data Privacy Framework certification."
+    },
+    {
+      "question_id": "PR-02",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): signed by default with the agreement; helps with data subject requests."
+    },
+    {
+      "question_id": "PR-03",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): 2021 SCCs and Data Privacy Framework."
+    },
+    {
+      "question_id": "PR-04",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): redirects law enforcement to the customer and notifies unless the law forbids it."
+    },
+    {
+      "question_id": "PR-05",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): data minimization for business operations."
+    },
+    {
+      "question_id": "FIN-01",
+      "answer": "Yes",
+      "label": "Third-party record",
+      "vendor_comment": "Public company with audited financial statements (SEC filings)."
+    },
+    {
+      "question_id": "FIN-02",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "Ongoing antitrust and regulator reviews reported in the press; none found that threatens the service."
+    },
+    {
+      "question_id": "FIN-03",
+      "answer": "Yes",
+      "label": "Third-party record",
+      "vendor_comment": "Publicly traded; no controlling owner."
+    },
+    {
+      "question_id": "FIN-04",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Microsoft Products and Services DPA (Nov 2026): 90 days to export data after the subscription ends."
+    },
+    {
+      "question_id": "RC-01",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Service domain microsoftonline.com (sign-in): login.microsoftonline.com HTTPS with HSTS 1 year, includeSubDomains"
+    },
+    {
+      "question_id": "RC-02",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Live TLS handshakes from Bill's PC, 2026-12-18 18:06 UTC: 6 hosts, TLS 1.3, all chains valid; soonest expiry www.microsoft.com 2027-01-17 (30 days)"
+    },
+    {
+      "question_id": "RC-03",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "login.microsoftonline.com: X-Frame-Options DENY, nosniff, Referrer-Policy strict-origin-when-cross-origin, CSP (report-only on the sign-in page)"
+    },
+    {
+      "question_id": "RC-04",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "RFC 9116 security.txt at microsoft.com/.well-known/ with Contact, PGP, Expires 2027-10-27, policy, and bounty"
+    },
+    {
+      "question_id": "RC-05",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "microsoftonline.com SPF ends -all"
+    },
+    {
+      "question_id": "RC-06",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "microsoftonline.com DMARC p=reject, pct=100, with reporting"
+    },
+    {
+      "question_id": "RC-07",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "microsoftonline.com: no MTA-STS or TLS-RPT record (microsoft.com has both)"
+    },
+    {
+      "question_id": "RC-08",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "microsoftonline.com has no DS record"
+    },
+    {
+      "question_id": "RC-09",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "microsoftonline.com CAA limits issuance to GlobalSign, DigiCert, Entrust, and Microsoft, with iodef"
+    },
+    {
+      "question_id": "RC-10",
+      "answer": "No",
+      "label": "Third-party record",
+      "vendor_comment": "Confirmed: Midnight Blizzard took customer correspondence from Microsoft corporate email (Jan 2024); Entra Connect Health flaw exposed tenant metadata (Nov 2026)"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "title": "Entra Connect Health flaw (Nov 2026) exposed read-only tenant metadata, including admin contact emails and tenant IDs",
+      "severity": "Medium",
+      "label": "Third-party record",
+      "source": {
+        "check": "BleepingComputer 2026-11-21: exposed data listed as admin and technical contact emails, tenant IDs; 'Microsoft deployed a server-side fix on November 19'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Our admin contacts could be used for targeted phishing. The flaw was fixed on 2026-11-19.",
+      "how_to_fix": "Check our tenant's Service Health and Message Center for a notice; warn admins about targeted phishing.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-002",
+      "title": "Repeated nation-state intrusions: Storm-0558 (2023) and Midnight Blizzard (2024)",
+      "severity": "Medium",
+      "label": "Third-party record",
+      "source": {
+        "check": "CSRB report (April 2024): 'the cascade of Microsoft's avoidable errors that allowed this intrusion to succeed'; Microsoft, Jan 2024: 'including members of our senior leadership team'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "The CSRB found a chain of avoidable security failures. Microsoft's Secure Future Initiative responds, but the record shows Microsoft itself is a prime target.",
+      "how_to_fix": "Track Secure Future Initiative progress reports; keep our own controls (MFA, Customer Lockbox, audit logs) independent of Microsoft's.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-003",
+      "title": "SOC 2 Type 2 report and ISO 27001 certificate were not reviewed; they need a Service Trust Portal sign-in",
+      "severity": "Low",
+      "label": "Audit evidence",
+      "source": {
+        "check": "Microsoft DPA: Audit Report made available 'at https://servicetrust.microsoft.com/'; sign-in required",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Audit answers rest on the FedRAMP listing and Microsoft's statements, not the reports themselves.",
+      "how_to_fix": "Sign in to the Service Trust Portal with our tenant, download the current Office 365 SOC 2 report and bridge letter, and review exceptions.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-004",
+      "title": "Contract password rule is 8 characters with regular renewal",
+      "severity": "Low",
+      "label": "Contract commitment",
+      "source": {
+        "check": "Microsoft DPA, Appendix A: 'at least eight characters long'; 'passwords are renewed regularly'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Wording is out of date against NIST SP 800-63B; actual production access uses MFA and Secure Admin Workstations.",
+      "how_to_fix": "No action; note for the record.",
+      "status": "Accepted risk"
+    },
+    {
+      "finding_id": "F-005",
+      "title": "Sign-in domain microsoftonline.com has no DNSSEC and no MTA-STS",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live DNS checks via dns.google, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "DNSSEC would make spoofing the sign-in domain harder; MTA-STS protects mail sent to it.",
+      "how_to_fix": "No action for us; recheck at reassessment.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-006",
+      "title": "Certificates for www.microsoft.com and microsoft.sharepoint.com expire in about 30 days (2027-01-17 and 2027-01-18)",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live TLS handshake from Bill's PC, 2026-12-18 18:06 UTC",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Probably normal short-lived renewal, but should be confirmed.",
+      "how_to_fix": "Recheck live in mid-January 2027.",
+      "status": "Open"
+    }
+  ],
+  "score": {
+    "raw": 64.0,
+    "coverage": 0.7544,
+    "capped": 64.0,
+    "band": "Adequate",
+    "residual_risk": "Moderate",
+    "not_tested": [
+      "GOV-03",
+      "GOV-06",
+      "GOV-09",
+      "SC-04",
+      "SC-05",
+      "SC-08",
+      "SC-09",
+      "SC-10",
+      "AM-03",
+      "AM-06",
+      "AM-07",
+      "RV-08",
+      "RV-10",
+      "RV-12",
+      "IAM-09",
+      "AT-02",
+      "AT-04",
+      "PS-02",
+      "PS-03",
+      "DP-05",
+      "DP-10",
+      "DP-14",
+      "SD-05",
+      "SD-06",
+      "SD-07",
+      "SD-08",
+      "SD-12",
+      "SD-13",
+      "SD-14",
+      "NET-04",
+      "NET-07",
+      "NET-08",
+      "EP-04",
+      "EP-05",
+      "EP-06",
+      "BR-03",
+      "LM-03",
+      "LM-05",
+      "LM-06",
+      "LM-07",
+      "IR-05",
+      "IR-07",
+      "IR-09",
+      "IR-10",
+      "IR-11",
+      "IR-12",
+      "BC-04",
+      "BC-05",
+      "BC-06",
+      "BC-07"
+    ],
+    "domains": [],
+    "settings_version": "v1.2 defaults"
+  },
+  "screening": {
+    "hit": false,
+    "lists_checked": [
+      "Consolidated Screening List (trade.gov; includes OFAC SDN and BIS Entity List)",
+      "OFAC Sanctions List Search",
+      "FASCSA orders (SAM.gov / Federal Register)",
+      "BIS ICTS determinations",
+      "FCC Covered List"
+    ],
+    "names_searched": [
+      "Microsoft"
+    ],
+    "details": "No hit: Consolidated Screening List 'Microsoft' no result; OFAC SDN 5 fuzzy matches, none true. Checked 2026-12-18.",
+    "checked_at": "2026-12-18T18:30:00Z"
+  },
+  "recommendation": "Approve with conditions",
+  "sign_off": {
+    "reviewer": "Bill Davis",
+    "review_date": "2026-12-18",
+    "approver": "Bill Davis",
+    "decision": "Approve with conditions",
+    "reason": "Agrees with engine: FedRAMP Moderate and strong DPA; conditions on phishing-resistant admin MFA, audit logging, own backups, reading the SOC 2 report.",
+    "override": false,
+    "decision_date": "2026-12-18"
+  }
+}

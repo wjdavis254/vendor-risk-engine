@@ -1,0 +1,668 @@
+{
+  "schema_version": "1.2.0",
+  "assessment_id": "56516ffa-0bf1-47c5-b460-cd28dbaed13e",
+  "tenant_id": "bill-davis-test",
+  "report_version": "1.2",
+  "assessment_date": "2026-12-18",
+  "assessor": "Claude for Bill Davis",
+  "vendor": {
+    "name": "GoDaddy",
+    "legal_entity": "GoDaddy Inc. (GoDaddy.com, LLC); not checked against a state registry",
+    "service_in_scope": "Domain registration and DNS hosting for our domains (pilot assumption)"
+  },
+  "tiering": {
+    "factors": {
+      "data": {
+        "score": 1,
+        "reason": "Account and contact data; DNS zone contents"
+      },
+      "access": {
+        "score": 2,
+        "reason": "Controls DNS for our domains, so it can redirect our mail and web traffic"
+      },
+      "criticality": {
+        "score": 3,
+        "reason": "A DNS or registrar failure stops email and the website within hours"
+      },
+      "regulatory": {
+        "score": 1,
+        "reason": "General privacy law"
+      },
+      "replaceability": {
+        "score": 1,
+        "reason": "Domains and DNS can move to another provider in weeks, with planning"
+      },
+      "location": {
+        "score": 0,
+        "reason": "U.S. company, ownership public (NYSE: GDDY)"
+      }
+    },
+    "government_data": false,
+    "total": 8,
+    "tier": "Moderate"
+  },
+  "question_set": {
+    "version": "1.1-draft",
+    "set": "Core"
+  },
+  "recon": [
+    {
+      "check": "Website TLS and HSTS",
+      "result": "HTTPS over HTTP/2; HSTS 180 days with includeSubDomains; fronted by Akamai",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certificates (live handshake, 5 hosts)",
+      "result": "www, account, dcc: GoDaddy OV wildcard to 2027-05-22; godaddy.com: Google Trust Services to 2027-01-24; sso: GoDaddy OV to 2027-05-07 (TLS 1.2). All chains valid.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Security headers",
+      "result": "X-Frame-Options, nosniff, Referrer-Policy; no CSP",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "security.txt and disclosure",
+      "result": "Disclosure policy and acknowledgments linked; file not RFC 9116 compliant",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "SPF",
+      "result": "-all (hard fail)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DMARC",
+      "result": "p=reject with reporting",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "MTA-STS and TLS-RPT",
+      "result": "Not published",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DNSSEC and CAA",
+      "result": "No DS record; no CAA record",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Mail provider",
+      "result": "Microsoft 365 (Exchange Online Protection)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Breach history",
+      "result": "FTC final order 2025 (breaches 2019 to 2022); Nov 2026 unconfirmed Inception leak claim",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certifications",
+      "result": "ISO/IEC 27001:2022 (Schellman) for registrar and DNS, to 2027-12-18; PCI DSS and WebTrust for other products; no SOC 2",
+      "label": "Audit evidence",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Sanctions (OFAC SDN search, 'GoDaddy', 85% match)",
+      "result": "6 fuzzy matches on individual surnames; no true match",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "GOV-01",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "security.txt links a coordinated vulnerability disclosure policy and abuse form; no named security owner published."
+    },
+    {
+      "question_id": "GOV-02",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "ISO/IEC 27001:2022 certificate 1859280-2 from Schellman, issued 2024-12-09, expires 2027-12-18; scope: ISMS for the Domain Registrar platform and DNS services. Accreditation register not checked."
+    },
+    {
+      "question_id": "GOV-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "No public information."
+    },
+    {
+      "question_id": "GOV-04",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "ISO 27001 certification requires a management-approved security policy (clause 5.2)."
+    },
+    {
+      "question_id": "GOV-05",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "ISO 27001 requires risk assessment and treatment (clauses 6.1, 8.2); DPA Schedule 2 \u00a72.4 lists risk assessments."
+    },
+    {
+      "question_id": "SC-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum \u00a73: public subprocessor list; reasonable efforts at 60 days' notice, but notice can be a list update and silence for 30 days counts as acceptance."
+    },
+    {
+      "question_id": "SC-02",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "Supplier controls fall under ISO 27001 Annex A, but the Statement of Applicability was not seen."
+    },
+    {
+      "question_id": "SC-03",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 3: subprocessors bound to data protection terms."
+    },
+    {
+      "question_id": "AM-01",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "FTC (2025) alleged GoDaddy failed to inventory and manage assets from 2018; the final order requires a security program with independent assessments."
+    },
+    {
+      "question_id": "AM-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-01",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "No patch deadlines published; FTC alleged failure to manage software updates (2018 to 2022)."
+    },
+    {
+      "question_id": "RV-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-03",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a72.4: periodic third-party penetration testing 'as reasonably deemed necessary'."
+    },
+    {
+      "question_id": "RV-04",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Coordinated vulnerability disclosure policy and researcher acknowledgments page, linked from /security.txt."
+    },
+    {
+      "question_id": "IAM-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a76.3: MFA required for remote access to systems holding personal data; not stated for all staff and admin access."
+    },
+    {
+      "question_id": "IAM-02",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a76.4: least-privilege access."
+    },
+    {
+      "question_id": "IAM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-06",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a76.1 to 6.2: unique credentials and password management; breached-password blocking not stated."
+    },
+    {
+      "question_id": "AT-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a75: regular training; timing at hire and yearly not stated."
+    },
+    {
+      "question_id": "AT-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "Background checks not mentioned in the DPA."
+    },
+    {
+      "question_id": "DP-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Live check: TLS 1.2 or 1.3 on all five hosts. DPA \u00a77.2 covers encryption and hashing of passwords and API tokens; encryption of all data at rest not stated."
+    },
+    {
+      "question_id": "DP-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum: no data center locations named; transfers under the Data Privacy Framework and SCCs."
+    },
+    {
+      "question_id": "DP-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-04",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum \u00a710.8: return, delete, or de-identify on termination; no deadline or written confirmation."
+    },
+    {
+      "question_id": "DP-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-02",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "FTC alleged shared hosting was not segmented from less secure environments (2018 to 2022); remediation required by the 2025 order. Registrar and DNS segmentation not described."
+    },
+    {
+      "question_id": "NET-03",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "Live check: www.godaddy.com served through Akamai (server-timing ak_p) with HSTS; customer DNS DDoS protection not checked."
+    },
+    {
+      "question_id": "EP-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-01",
+      "answer": "No",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum \u00a75.2: GoDaddy 'is not responsible for backing up Customer Personal Data'."
+    },
+    {
+      "question_id": "BR-02",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "Live DNS: godaddy.com uses 8 name servers across GoDaddy and Akamai. Redundancy of customer DNS (domaincontrol.com) not checked."
+    },
+    {
+      "question_id": "BR-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a74.4: log management program covering creation, storage, analysis, and disposal."
+    },
+    {
+      "question_id": "LM-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a74.5: intrusion detection and prevention; round-the-clock review not stated."
+    },
+    {
+      "question_id": "LM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum \u00a76.2: notice 'within the time period required under applicable law', no fixed hours."
+    },
+    {
+      "question_id": "IR-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a76.3: risk-based containment and remediation; plan not described."
+    },
+    {
+      "question_id": "IR-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-04",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "Breaches 2019 to 2022 (FTC); Nov 2026 leak claim by the Inception group, unconfirmed, GoDaddy investigating (TechRadar, 2026-11-30)."
+    },
+    {
+      "question_id": "BC-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "GoDaddy Data Processing Addendum Schedule 2 \u00a72.5: general availability measures only; no recovery plan or targets."
+    },
+    {
+      "question_id": "BC-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RC-01",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "HTTPS over HTTP/2; HSTS max-age=15552000 (180 days); includeSubDomains"
+    },
+    {
+      "question_id": "RC-02",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Live TLS handshakes from Bill's PC, 2026-12-18 18:00 UTC: 5 hosts valid and chain-validated; soonest expiry godaddy.com 2027-01-24 (37 days, 90-day cert)"
+    },
+    {
+      "question_id": "RC-03",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "X-Frame-Options, nosniff, Referrer-Policy no-referrer; no Content-Security-Policy"
+    },
+    {
+      "question_id": "RC-04",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Disclosure policy and acknowledgments linked from /security.txt (file served as HTML without Contact or Expires fields)"
+    },
+    {
+      "question_id": "RC-05",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "v=spf1 include:spf-0.godaddy.com -all"
+    },
+    {
+      "question_id": "RC-06",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "DMARC p=reject; pct=100 with reporting addresses"
+    },
+    {
+      "question_id": "RC-07",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No _mta-sts or _smtp._tls record"
+    },
+    {
+      "question_id": "RC-08",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No DS record"
+    },
+    {
+      "question_id": "RC-09",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No CAA record"
+    },
+    {
+      "question_id": "RC-10",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "No confirmed customer-data breach found in the last 36 months; unconfirmed Nov 2026 Inception leak claim under investigation"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "title": "FTC final order (2025) for security failures from 2018 to 2022, including breaches 2019 to 2022",
+      "severity": "Medium",
+      "label": "Third-party record",
+      "source": {
+        "check": "FTC press release 2025-05-21 (final order): 'failed to implement standard data security tools and practices'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Shows weak asset, patch, logging, and segmentation controls in the recent past. The order requires an independent third-party assessor to review GoDaddy's security program.",
+      "how_to_fix": "Ask GoDaddy for a summary of the latest independent assessment under the FTC order, focused on registrar and DNS.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-002",
+      "title": "Unconfirmed leak claim (Nov 2026): the Inception group claims about 37.5GB of internal GoDaddy data",
+      "severity": "Medium",
+      "label": "Third-party record",
+      "source": {
+        "check": "TechRadar 2026-11-30: 'claiming to have nabbed 10,800 files, totaling 37.5GB'; GoDaddy told TechRadar it is investigating",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "If confirmed, internal access may have exposed systems or staff data that affect customers.",
+      "how_to_fix": "Track GoDaddy's findings; recheck at the next reassessment or when GoDaddy reports.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-003",
+      "title": "Breach notice is only 'within the time period required under applicable law'",
+      "severity": "Medium",
+      "label": "Contract commitment",
+      "source": {
+        "check": "GoDaddy DPA \u00a76.2: 'within the time period required under applicable law'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "For a vendor that controls our DNS, late notice could let mail or web traffic be redirected before we react.",
+      "how_to_fix": "Watch GoDaddy status and security notices; set our own alerting on DNS changes.",
+      "status": "Accepted risk"
+    },
+    {
+      "finding_id": "F-004",
+      "title": "GoDaddy does not back up customer data; backups are our responsibility",
+      "severity": "Medium",
+      "label": "Contract commitment",
+      "source": {
+        "check": "GoDaddy DPA \u00a75.2: 'GoDaddy is not responsible for backing up Customer Personal Data.'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Lost or altered DNS records would have to be rebuilt by hand.",
+      "how_to_fix": "Export our DNS zone files monthly and after each change.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-005",
+      "title": "No customer audit rights; assurance limited to the ISO 27001 certificate",
+      "severity": "Low",
+      "label": "Contract commitment",
+      "source": {
+        "check": "GoDaddy DPA \u00a78.2: 'Nothing in this DPA gives Customer the right to conduct an audit'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "We cannot inspect controls beyond what GoDaddy chooses to share.",
+      "how_to_fix": "Rely on the ISO certificate (registrar and DNS scope) and request information under the DPA if needed.",
+      "status": "Accepted risk"
+    },
+    {
+      "finding_id": "F-006",
+      "title": "Subprocessor changes can be made by updating the list, and silence counts as acceptance",
+      "severity": "Low",
+      "label": "Contract commitment",
+      "source": {
+        "check": "GoDaddy DPA \u00a73.5.4: 'Notice of a new Subprocessor may be provided by updating the Subprocessor list'; \u00a73.5.3: no objection in 30 days counts as acceptance",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "New subprocessors could handle our data without us noticing.",
+      "how_to_fix": "Check the subprocessor list at each reassessment.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-007",
+      "title": "godaddy.com has no DNSSEC, CAA, or MTA-STS",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live DNS checks via dns.google, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "These controls make spoofing GoDaddy's domain and mail harder.",
+      "how_to_fix": "Ask GoDaddy to publish them; make sure our own domains use DNSSEC.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-008",
+      "title": "Sign-in host sso.godaddy.com negotiated TLS 1.2 while other hosts used TLS 1.3",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live TLS handshake from Bill's PC, 2026-12-18 18:00 UTC",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "TLS 1.2 is still acceptable, but the sign-in host should match the others.",
+      "how_to_fix": "Recheck at the next assessment.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-009",
+      "title": "security.txt does not follow RFC 9116 (served as HTML, no Contact or Expires field)",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live check: www.godaddy.com/security.txt",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Automated tools and researchers may miss the right contact.",
+      "how_to_fix": "Publish a plain-text security.txt at /.well-known/ with Contact and Expires.",
+      "status": "Open"
+    }
+  ],
+  "score": {
+    "raw": 47.0,
+    "coverage": 0.6198,
+    "capped": 47.0,
+    "band": "Weak",
+    "residual_risk": "Moderate",
+    "not_tested": [
+      "GOV-03",
+      "AM-02",
+      "AM-03",
+      "RV-02",
+      "IAM-03",
+      "IAM-04",
+      "IAM-05",
+      "AT-02",
+      "PS-01",
+      "DP-03",
+      "DP-05",
+      "SD-01",
+      "SD-02",
+      "SD-03",
+      "SD-04",
+      "NET-01",
+      "EP-01",
+      "EP-02",
+      "BR-03",
+      "LM-03",
+      "IR-03",
+      "BC-02",
+      "BC-03"
+    ],
+    "domains": [],
+    "settings_version": "v1.2 defaults"
+  },
+  "screening": {
+    "hit": false,
+    "lists_checked": [
+      "Consolidated Screening List (trade.gov; includes OFAC SDN and BIS Entity List)",
+      "OFAC Sanctions List Search",
+      "FASCSA orders (SAM.gov / Federal Register)",
+      "BIS ICTS determinations",
+      "FCC Covered List"
+    ],
+    "names_searched": [
+      "GoDaddy"
+    ],
+    "details": "No hit: Consolidated Screening List 'GoDaddy' no result; OFAC SDN 6 fuzzy matches, none true. Checked 2026-12-18.",
+    "checked_at": "2026-12-18T18:30:00Z"
+  },
+  "recommendation": "Approve with conditions",
+  "sign_off": {
+    "reviewer": "Bill Davis",
+    "review_date": "2026-12-18",
+    "approver": "Bill Davis",
+    "decision": "Approve with conditions",
+    "reason": "Agrees with engine: ISO 27001 for registrar and DNS; conditions on 2-step login, transfer lock, monthly zone export, DNSSEC; track FTC order and leak claim.",
+    "override": false,
+    "decision_date": "2026-12-18"
+  }
+}

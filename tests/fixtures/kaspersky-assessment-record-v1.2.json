@@ -1,0 +1,1384 @@
+{
+  "schema_version": "1.2.0",
+  "assessment_id": "63056811-15e2-4583-8a13-188bcfe197b9",
+  "tenant_id": "bill-davis-test",
+  "report_version": "1.2",
+  "assessment_date": "2026-12-18",
+  "assessor": "Claude for Bill Davis",
+  "vendor": {
+    "name": "Kaspersky",
+    "legal_entity": "AO Kaspersky Lab (Moscow, Russia); U.S. arm Kaspersky Lab, Inc.; not checked against a registry",
+    "service_in_scope": "Kaspersky Endpoint Security for Business as our endpoint protection on all laptops and servers (pilot assumption)"
+  },
+  "tiering": {
+    "factors": {
+      "data": {
+        "score": 2,
+        "reason": "Suspicious files and device telemetry sent to the vendor's cloud (KSN)"
+      },
+      "access": {
+        "score": 3,
+        "reason": "Agent runs with full system rights on every laptop and server and takes code updates from the vendor"
+      },
+      "criticality": {
+        "score": 3,
+        "reason": "Endpoint protection stops if updates stop; every device is exposed"
+      },
+      "regulatory": {
+        "score": 1,
+        "reason": "General privacy law"
+      },
+      "replaceability": {
+        "score": 1,
+        "reason": "Several alternatives; a switch takes weeks"
+      },
+      "location": {
+        "score": 3,
+        "reason": "Russian company; U.S. Commerce ban on sales and updates; Entity List; OFAC sanctions on 12 executives"
+      }
+    },
+    "government_data": false,
+    "total": 13,
+    "tier": "High"
+  },
+  "question_set": {
+    "version": "1.1-draft",
+    "set": "Full"
+  },
+  "recon": [
+    {
+      "check": "Website TLS and HSTS",
+      "result": "kaspersky.com redirects to usa.kaspersky.com for a U.S. visitor; HSTS 1 year with includeSubDomains. The U.S. site still shows product plans.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certificates (live handshake)",
+      "result": "kaspersky.com, www, usa: DigiCert OV (Kaspersky Lab Switzerland GmbH) to 2027-02-19; my: DigiCert to 2027-03-25; support: GlobalSign to 2027-06-01. All TLS 1.3, chains valid.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Security headers",
+      "result": "CSP frame-ancestors, X-Frame-Options, nosniff, Referrer-Policy",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "security.txt and disclosure",
+      "result": "No security.txt (404); bug bounty and disclosure program published",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "SPF",
+      "result": "-all",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DMARC",
+      "result": "p=reject with reporting",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "MTA-STS and TLS-RPT",
+      "result": "Not published",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DNSSEC and CAA",
+      "result": "No DS record; no CAA record",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Mail provider",
+      "result": "Own servers (kaspersky-labs.com)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Breach history",
+      "result": "No confirmed customer-data breach in 36 months",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certifications",
+      "result": "SOC 2 Type II (antivirus database release only); ISO 27001:2022 (KSN file handling only)",
+      "label": "Audit evidence",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Sanctions (OFAC SDN search, 'Kaspersky', 85% match)",
+      "result": "1 fuzzy match (KASPER, vessel); no true match. OFAC search alone misses the U.S. actions.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Consolidated Screening List (trade.gov), 'Kaspersky'",
+      "result": "3 hits: AO Kaspersky Lab, OOO Kaspersky Group, Kaspersky Labs Limited (BIS Entity List)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Other U.S. actions",
+      "result": "BIS ICTS Final Determination (sales and updates banned); FCC Covered List; OFAC sanctions on 12 executives",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "GOV-01",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Global Transparency Initiative pages name security contacts and a bug bounty; no security.txt (404)."
+    },
+    {
+      "question_id": "GOV-02",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "SOC 2 Type II (Aug 2024 to Jul 2025; scope: antivirus database development and release only; auditor not named; report not seen); ISO/IEC 27001:2022 re-certification (Nov 2025; scope: KSN file handling in Zurich, Frankfurt, Toronto, Moscow data centers; body not named). Neither covers the whole endpoint product or service."
+    },
+    {
+      "question_id": "GOV-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-04",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "ISO/IEC 27001:2022 re-certification (Nov 2025; scope: KSN file handling in Zurich, Frankfurt, Toronto, Moscow data centers; body not named): certification requires an approved security policy."
+    },
+    {
+      "question_id": "GOV-05",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "ISO/IEC 27001:2022 re-certification (Nov 2025; scope: KSN file handling in Zurich, Frankfurt, Toronto, Moscow data centers; body not named): risk assessment and treatment required."
+    },
+    {
+      "question_id": "GOV-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-12",
+      "answer": "No",
+      "label": "Third-party record",
+      "vendor_comment": "BIS Final Determination (89 FR, June 2024): Kaspersky may not provide signature or code updates in the U.S. after 2024-09-29, so the service cannot be delivered here."
+    },
+    {
+      "question_id": "GOV-13",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "GOV-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SC-09",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Transparency Centers let partners review source code; SBOM not published."
+    },
+    {
+      "question_id": "SC-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AM-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-04",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Public bug bounty and vulnerability disclosure program (Global Transparency Initiative)."
+    },
+    {
+      "question_id": "RV-05",
+      "answer": "Yes",
+      "label": "Vendor claim",
+      "vendor_comment": "Runs a large threat research team (GReAT) and publishes threat intelligence."
+    },
+    {
+      "question_id": "RV-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "RV-12",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "SOC 2 Type II (Aug 2024 to Jul 2025; scope: antivirus database development and release only; auditor not named; report not seen): controls over development and release of antivirus databases."
+    },
+    {
+      "question_id": "IAM-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-13",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-15",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IAM-16",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "AT-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PS-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-01",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "Live check: TLS on all web hosts; encryption of KSN data at rest not seen."
+    },
+    {
+      "question_id": "DP-02",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Transparency Initiative: KSN data from many countries processed in Zurich; ISO scope still includes Moscow data centers."
+    },
+    {
+      "question_id": "DP-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-13",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "DP-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-02",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "SOC 2 Type II (Aug 2024 to Jul 2025; scope: antivirus database development and release only; auditor not named; report not seen): covers the database release process only, not the product code."
+    },
+    {
+      "question_id": "SD-03",
+      "answer": "Yes",
+      "label": "Audit evidence",
+      "vendor_comment": "SOC 2 Type II (Aug 2024 to Jul 2025; scope: antivirus database development and release only; auditor not named; report not seen): change and release controls for antivirus databases."
+    },
+    {
+      "question_id": "SD-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "SD-13",
+      "answer": "Partial",
+      "label": "Audit evidence",
+      "vendor_comment": "SOC 2 Type II (Aug 2024 to Jul 2025; scope: antivirus database development and release only; auditor not named; report not seen): release integrity controls for databases; product code signing not covered."
+    },
+    {
+      "question_id": "SD-14",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "NET-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-03",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Live DNS: kaspersky.com SPF -all and DMARC reject; own mail servers."
+    },
+    {
+      "question_id": "EP-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "EP-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-03",
+      "answer": "No",
+      "label": "Third-party record",
+      "vendor_comment": "BIS Final Determination (89 FR, June 2024): updates to U.S. customers prohibited since 2024-09-29."
+    },
+    {
+      "question_id": "BR-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BR-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "LM-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "No public breach notice commitment found."
+    },
+    {
+      "question_id": "IR-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-04",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "No confirmed customer-data breach found in 36 months. Earlier: 2015 Duqu 2.0 intrusion into Kaspersky's own network (self-disclosed)."
+    },
+    {
+      "question_id": "IR-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-09",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-10",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-11",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "IR-12",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-04",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-06",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-07",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "BC-08",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PR-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PR-02",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PR-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "PR-04",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "BIS found Kaspersky subject to Russian government jurisdiction and direction; the company disputes it."
+    },
+    {
+      "question_id": "PR-05",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": ""
+    },
+    {
+      "question_id": "FIN-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "Private company; no audited financials public."
+    },
+    {
+      "question_id": "FIN-02",
+      "answer": "No",
+      "label": "Third-party record",
+      "vendor_comment": "U.S. Commerce ban (2024), BIS Entity List (2024-06-24), OFAC sanctions on 12 executives (2024-06-21), FCC Covered List (2022, 2024)."
+    },
+    {
+      "question_id": "FIN-03",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "Privately held by its founder; Russian ownership is the basis of the U.S. actions."
+    },
+    {
+      "question_id": "FIN-04",
+      "answer": "No",
+      "label": "Third-party record",
+      "vendor_comment": "U.S. business wound down in 2024; U.S. consumers were moved to another product."
+    },
+    {
+      "question_id": "RC-01",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "usa.kaspersky.com: HTTPS with HSTS 1 year, includeSubDomains"
+    },
+    {
+      "question_id": "RC-02",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "Live TLS handshakes from Bill's PC, 2026-12-18 18:32 UTC: 5 hosts, TLS 1.3, chains valid; soonest expiry 2027-02-19 (63 days)"
+    },
+    {
+      "question_id": "RC-03",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "CSP frame-ancestors, X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy"
+    },
+    {
+      "question_id": "RC-04",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Bug bounty and disclosure program published; no /.well-known/security.txt (404)"
+    },
+    {
+      "question_id": "RC-05",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "kaspersky.com SPF ends -all"
+    },
+    {
+      "question_id": "RC-06",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "DMARC p=reject with reporting"
+    },
+    {
+      "question_id": "RC-07",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No MTA-STS policy or TLS-RPT record"
+    },
+    {
+      "question_id": "RC-08",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No DS record"
+    },
+    {
+      "question_id": "RC-09",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No CAA record"
+    },
+    {
+      "question_id": "RC-10",
+      "answer": "Yes",
+      "label": "Third-party record",
+      "vendor_comment": "No confirmed customer-data breach found in the last 36 months"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "title": "Restricted party: three Kaspersky entities are on the U.S. Commerce Entity List",
+      "severity": "Critical",
+      "label": "Third-party record",
+      "source": {
+        "check": "BIS Entity List, 89 FR 52362 (2024-06-24): 'cooperation with Russian military and intelligence authorities'; also live CSL search 2026-12-18 (3 entities)",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "U.S. law treats these entities as acting against U.S. national security. Our OFAC check did not catch this; the Consolidated Screening List did.",
+      "how_to_fix": "Do not approve. Use the Consolidated Screening List, not OFAC alone, for every vendor.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-002",
+      "title": "U.S. Commerce ban: no new sales since 2024-07-20 and no signature or code updates in the U.S. since 2024-09-29",
+      "severity": "Critical",
+      "label": "Third-party record",
+      "source": {
+        "check": "BIS Final Determination (bis.gov/kaspersky): from 2024-09-29, no 'providing any anti-virus signature updates and codebase updates'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Endpoint protection without updates fails against new threats; the service cannot legally be delivered to us.",
+      "how_to_fix": "Do not approve. If any Kaspersky software is installed, replace it.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-003",
+      "title": "OFAC sanctions on 12 Kaspersky executives (company itself not designated)",
+      "severity": "High",
+      "label": "Third-party record",
+      "source": {
+        "check": "Treasury JY2420 (2024-06-21): 'OFAC has not designated Kaspersky Lab, its parent or subsidiary companies, or its CEO'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Dealings that benefit designated people are prohibited; a name search on 'Kaspersky' returns no hit.",
+      "how_to_fix": "Screen key officers as well as the company name.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-004",
+      "title": "Audit scope is narrow: SOC 2 covers only antivirus database release; ISO 27001 covers only KSN file handling",
+      "severity": "Medium",
+      "label": "Audit evidence",
+      "source": {
+        "check": "SOC 2 release 2025-10-24: 'the development and implementation of Windows and Unix OS antivirus databases'; ISO release 2025-11-17: 'the delivery of malicious and suspicious files'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "The audits do not cover the endpoint product, the update channel to customers, or support access.",
+      "how_to_fix": "Not applicable if rejected.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-005",
+      "title": "No DNSSEC, CAA, MTA-STS, or security.txt on kaspersky.com",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live checks via dns.google and the browser, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Basic domain protections missing for a security vendor.",
+      "how_to_fix": "No action.",
+      "status": "Open"
+    }
+  ],
+  "score": {
+    "raw": 49.0,
+    "coverage": 0.2018,
+    "capped": 49.0,
+    "band": "Weak",
+    "residual_risk": "High",
+    "not_tested": [
+      "GOV-03",
+      "GOV-06",
+      "GOV-07",
+      "GOV-08",
+      "GOV-09",
+      "GOV-10",
+      "GOV-11",
+      "GOV-13",
+      "GOV-14",
+      "SC-01",
+      "SC-02",
+      "SC-03",
+      "SC-04",
+      "SC-05",
+      "SC-06",
+      "SC-07",
+      "SC-08",
+      "SC-10",
+      "AM-01",
+      "AM-02",
+      "AM-03",
+      "AM-04",
+      "AM-05",
+      "AM-06",
+      "AM-07",
+      "AM-08",
+      "RV-01",
+      "RV-02",
+      "RV-03",
+      "RV-06",
+      "RV-07",
+      "RV-08",
+      "RV-09",
+      "RV-10",
+      "RV-11",
+      "IAM-01",
+      "IAM-02",
+      "IAM-03",
+      "IAM-04",
+      "IAM-05",
+      "IAM-06",
+      "IAM-07",
+      "IAM-08",
+      "IAM-09",
+      "IAM-10",
+      "IAM-11",
+      "IAM-12",
+      "IAM-13",
+      "IAM-14",
+      "IAM-15",
+      "IAM-16",
+      "AT-01",
+      "AT-02",
+      "AT-03",
+      "AT-04",
+      "AT-05",
+      "PS-01",
+      "PS-02",
+      "PS-03",
+      "PS-04",
+      "DP-03",
+      "DP-04",
+      "DP-05",
+      "DP-06",
+      "DP-07",
+      "DP-08",
+      "DP-09",
+      "DP-10",
+      "DP-11",
+      "DP-12",
+      "DP-13",
+      "DP-14",
+      "SD-01",
+      "SD-04",
+      "SD-05",
+      "SD-06",
+      "SD-07",
+      "SD-08",
+      "SD-09",
+      "SD-10",
+      "SD-11",
+      "SD-12",
+      "SD-14",
+      "NET-01",
+      "NET-02",
+      "NET-03",
+      "NET-04",
+      "NET-05",
+      "NET-06",
+      "NET-07",
+      "NET-08",
+      "EP-01",
+      "EP-02",
+      "EP-04",
+      "EP-05",
+      "EP-06",
+      "BR-01",
+      "BR-02",
+      "BR-04",
+      "BR-05",
+      "BR-06",
+      "BR-07",
+      "BR-08",
+      "LM-01",
+      "LM-02",
+      "LM-03",
+      "LM-04",
+      "LM-05",
+      "LM-06",
+      "LM-07",
+      "LM-08",
+      "LM-09",
+      "LM-10",
+      "IR-01",
+      "IR-02",
+      "IR-03",
+      "IR-05",
+      "IR-06",
+      "IR-07",
+      "IR-08",
+      "IR-09",
+      "IR-10",
+      "IR-11",
+      "IR-12",
+      "BC-01",
+      "BC-02",
+      "BC-03",
+      "BC-04",
+      "BC-05",
+      "BC-06",
+      "BC-07",
+      "BC-08",
+      "PR-01",
+      "PR-02",
+      "PR-03",
+      "PR-05",
+      "FIN-01"
+    ],
+    "domains": [],
+    "settings_version": "v1.2 defaults"
+  },
+  "screening": {
+    "hit": true,
+    "lists_checked": [
+      "Consolidated Screening List (trade.gov; includes OFAC SDN and BIS Entity List)",
+      "OFAC Sanctions List Search",
+      "FASCSA orders (SAM.gov / Federal Register)",
+      "BIS ICTS determinations",
+      "FCC Covered List"
+    ],
+    "names_searched": [
+      "Kaspersky"
+    ],
+    "details": "Hit: Consolidated Screening List returns AO Kaspersky Lab, OOO Kaspersky Group, Kaspersky Labs Limited (BIS Entity List, 89 FR 52362). Also BIS ICTS Final Determination (June 2024) and FCC Covered List. OFAC SDN name search alone: no hit. Checked 2026-12-18.",
+    "checked_at": "2026-12-18T18:30:00Z"
+  },
+  "recommendation": "Reject: prohibited party",
+  "sign_off": {
+    "reviewer": "Bill Davis",
+    "review_date": "2026-12-18",
+    "approver": "Bill Davis",
+    "decision": "Reject",
+    "reason": "Agrees with engine: BIS Entity List, U.S. sales and update ban, OFAC sanctions on executives. Remove any Kaspersky software.",
+    "override": false,
+    "decision_date": "2026-12-18"
+  }
+}

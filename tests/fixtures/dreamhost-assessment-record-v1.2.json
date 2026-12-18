@@ -1,0 +1,413 @@
+{
+  "schema_version": "1.2.0",
+  "assessment_id": "8d0fdaec-59b2-435a-b402-6d99709c0e5f",
+  "tenant_id": "bill-davis-test",
+  "report_version": "1.2",
+  "assessment_date": "2026-12-18",
+  "assessor": "Claude for Bill Davis",
+  "vendor": {
+    "name": "DreamHost",
+    "legal_entity": "New Dream Network, LLC (DreamHost); not checked against a state registry",
+    "service_in_scope": "Shared web hosting, DNS, FTP/SFTP for our public website (pilot assumption, confirmed by Bill)"
+  },
+  "tiering": {
+    "factors": {
+      "data": {
+        "score": 1,
+        "reason": "Public website and contact-form data only (pilot assumption)"
+      },
+      "access": {
+        "score": 0,
+        "reason": "No access into our systems"
+      },
+      "criticality": {
+        "score": 1,
+        "reason": "Website outage slows work but no key process stops"
+      },
+      "regulatory": {
+        "score": 1,
+        "reason": "General privacy law (contact-form personal data)"
+      },
+      "replaceability": {
+        "score": 1,
+        "reason": "Another host could take over in 1 to 3 months"
+      },
+      "location": {
+        "score": 0,
+        "reason": "U.S. company; U.S. data centers available (Ashburn, Hillsboro)"
+      }
+    },
+    "government_data": false,
+    "total": 4,
+    "tier": "Low"
+  },
+  "question_set": {
+    "version": "1.1-draft",
+    "set": "Baseline"
+  },
+  "recon": [
+    {
+      "check": "Website TLS and HSTS",
+      "result": "HTTPS over HTTP/2; HSTS max-age 1 year with includeSubDomains. Served through Cloudflare.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certificates (live handshake, 4 hosts)",
+      "result": "All valid, TLS 1.3, chains validate. panel.dreamhost.com (Sectigo DV) expires 2026-12-21, 3.3 days left; www (Let's Encrypt) 2027-01-22; dreamhost.com (Amazon) 2027-03-04; files (Amazon) 2027-05-11.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Security headers",
+      "result": "X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin; CSP limited to frame-ancestors.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "security.txt",
+      "result": "Present; Contact abuse@dreamhost.com, PGP key, expires 2030-01-01; no bug bounty.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "SPF",
+      "result": "v=spf1 ... ~all (soft fail)",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DMARC",
+      "result": "v=DMARC1; p=quarantine; pct=100; no reporting address",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "MTA-STS and TLS-RPT",
+      "result": "Not published",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DKIM",
+      "result": "No record at common selectors; actual selectors unknown",
+      "label": "Not tested",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "DNSSEC and CAA",
+      "result": "No DS or DNSKEY records; no CAA record",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Breach history",
+      "result": "Aug to Oct 2026 File Manager intrusion (vendor notice and press); older incidents in 2012 and a 2021 exposed database reported by press",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Certifications",
+      "result": "Secure Hosting Alliance certification (2025-10-08). No SOC 2, ISO 27001, or FedRAMP found.",
+      "label": "Third-party record",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Known exploited vulnerabilities (CISA KEV)",
+      "result": "Not applicable: DreamHost is a service, not a listed product vendor.",
+      "label": "Not tested",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Sanctions (OFAC SDN search, 'DreamHost', 85% match)",
+      "result": "3 fuzzy matches, none relevant. No true match.",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "check": "Consolidated Screening List (trade.gov), 'DreamHost'",
+      "result": "No result",
+      "label": "Verified",
+      "checked_at": "2026-12-18T18:00:00Z"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "GOV-01",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "Live check: https://www.dreamhost.com/.well-known/security.txt lists Contact: abuse@dreamhost.com with a PGP key, expires 2030. No named security owner is published."
+    },
+    {
+      "question_id": "GOV-02",
+      "answer": "Partial",
+      "label": "Vendor claim",
+      "vendor_comment": "Secure Hosting Alliance certification announced 2025-10-08 (no auditor named); DPA Schedule B claims annual third-party IT audits. No SOC 2 or ISO 27001 found."
+    },
+    {
+      "question_id": "GOV-03",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "No public information on cyber insurance."
+    },
+    {
+      "question_id": "SC-01",
+      "answer": "Yes",
+      "label": "Contract commitment",
+      "vendor_comment": "Customer DPA: subprocessor list in the control panel under Profile & Privacy; 5 days' notice before a new subprocessor, with a right to terminate on objection."
+    },
+    {
+      "question_id": "RV-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "DPA Schedule B: 'timely server patching', with no stated days. Oct 2026 incident: attacker exploited a vulnerability in third-party File Manager software."
+    },
+    {
+      "question_id": "IAM-01",
+      "answer": "No answer",
+      "label": "Not tested",
+      "vendor_comment": "Staff MFA not published. Customer panel MFA is optional (authenticator app or YubiKey); DreamHost email has no MFA."
+    },
+    {
+      "question_id": "DP-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Live check: site served over HTTPS (HTTP/2) with HSTS max-age=31536000; includeSubDomains. DPA covers TLS for web and email; encryption of all data at rest is not described."
+    },
+    {
+      "question_id": "DP-02",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "Data centers: Ashburn VA, Hillsboro OR, Amsterdam, Singapore (help center). DPA lets data be processed wherever DreamHost or its subprocessors operate."
+    },
+    {
+      "question_id": "BR-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "DPA Schedule B: daily data sync to a backup location. Isolation and restore testing are not described."
+    },
+    {
+      "question_id": "IR-01",
+      "answer": "Partial",
+      "label": "Contract commitment",
+      "vendor_comment": "DPA: notice 'without undue delay', no hour limit. Oct 2026: password-reset emails the day the intrusion was found, but the intrusion ran from about Aug 2026 to 2026-10-23."
+    },
+    {
+      "question_id": "RC-01",
+      "answer": "Yes",
+      "label": "Verified",
+      "vendor_comment": "HTTPS over HTTP/2; HSTS max-age=31536000; includeSubDomains"
+    },
+    {
+      "question_id": "RC-02",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "Live TLS 1.3 handshakes from Bill's PC, 2026-12-18 17:57 UTC: all four hosts valid and chain-validated, but panel.dreamhost.com (Sectigo) expires 2026-12-21, 3.3 days left. www: Let's Encrypt to 2027-01-22; dreamhost.com: Amazon to 2027-03-04; files: Amazon to 2027-05-11."
+    },
+    {
+      "question_id": "RC-03",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "X-Frame-Options, nosniff, Referrer-Policy present; CSP covers frame-ancestors only"
+    },
+    {
+      "question_id": "RC-04",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "security.txt present, contact is abuse@dreamhost.com; no disclosure policy or bug bounty"
+    },
+    {
+      "question_id": "RC-05",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "SPF ends ~all"
+    },
+    {
+      "question_id": "RC-06",
+      "answer": "Partial",
+      "label": "Verified",
+      "vendor_comment": "DMARC p=quarantine, no rua"
+    },
+    {
+      "question_id": "RC-07",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No _mta-sts record"
+    },
+    {
+      "question_id": "RC-08",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No DS or DNSKEY records"
+    },
+    {
+      "question_id": "RC-09",
+      "answer": "No",
+      "label": "Verified",
+      "vendor_comment": "No CAA record"
+    },
+    {
+      "question_id": "RC-10",
+      "answer": "Partial",
+      "label": "Third-party record",
+      "vendor_comment": "Aug to Oct 2026 File Manager breach, disclosed by DreamHost with fixes described"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "title": "Security breach, Aug to Oct 2026: attacker exploited third-party File Manager software and exposed FTP/SFTP and some webmail credentials",
+      "severity": "High",
+      "label": "Third-party record",
+      "source": {
+        "check": "DreamHost notice, 2026-10-29: 'The unauthorized third party exploited a vulnerability in that software'; BleepingComputer, 2026-11-04",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "An intrusion that went unnoticed for about two months shows gaps in patching third-party software and in detection. Credentials for sites and mailboxes were exposed.",
+      "how_to_fix": "Rotate all DreamHost FTP/SFTP, email, and panel passwords; switch to SFTP keys. Ask DreamHost for the incident root cause, detection changes, and whether our accounts were in scope.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-002",
+      "title": "No SOC 2 or ISO 27001 report; assurance rests on a 2025 Secure Hosting Alliance certification and claimed annual IT audits",
+      "severity": "Medium",
+      "label": "Vendor claim",
+      "source": {
+        "check": "DPA Schedule B: 'Third party auditors conduct IT audits annually'; press release 2025-10-08: 'certified by the Secure Hosting Alliance (SHA)'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Without an independent audit report, control claims cannot be checked.",
+      "how_to_fix": "Request the summary audit report the DPA offers once every 12 months.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-003",
+      "title": "DreamHost email does not support MFA; panel MFA must be turned on by each user",
+      "severity": "Medium",
+      "label": "Vendor claim",
+      "source": {
+        "check": "Multifactor Authentication FAQs: 'DreamHost email service does not support Multifactor Authentication (MFA).'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "A stolen email password gives full mailbox access, which the 2026 breach showed is a real risk.",
+      "how_to_fix": "Do not use DreamHost email for business; turn on panel MFA with a YubiKey or authenticator app.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-004",
+      "title": "Breach notice has no hour limit ('without undue delay')",
+      "severity": "Low",
+      "label": "Vendor claim",
+      "source": {
+        "check": "Customer DPA \u00a74: 'Company shall notify Customer without undue delay'",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "An open-ended notice period can delay our response.",
+      "how_to_fix": "Accept for a Low-tier vendor; ask for 72 hours if the data in scope grows.",
+      "status": "Accepted risk"
+    },
+    {
+      "finding_id": "F-005",
+      "title": "Data may be processed outside the U.S. (Amsterdam, Singapore, or subprocessor locations)",
+      "severity": "Low",
+      "label": "Vendor claim",
+      "source": {
+        "check": "Customer DPA \u00a76: 'Company may transfer and Process Customer Data anywhere in the world'; Data center FAQs list Amsterdam and Singapore",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Data location decides which laws apply.",
+      "how_to_fix": "Confirm our account runs in a U.S. data center.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-006",
+      "title": "dreamhost.com has no DNSSEC (no DS or DNSKEY records) and no CAA record",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live DNS checks via dns.google, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "DNSSEC and CAA make it harder to spoof the domain or obtain rogue certificates.",
+      "how_to_fix": "Ask DreamHost to sign its zone and publish CAA records; check that our own domains have DNSSEC enabled.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-007",
+      "title": "No MTA-STS or TLS-RPT for dreamhost.com mail; DMARC is at p=quarantine with no reporting address",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live DNS checks via dns.google, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "Without MTA-STS, mail to DreamHost can be downgraded to plain text in transit.",
+      "how_to_fix": "Publish MTA-STS and TLS-RPT; add a DMARC rua address and move to p=reject.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-008",
+      "title": "Control panel certificate expires in 3.3 days (panel.dreamhost.com, 2026-12-21 23:59:59 UTC)",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live TLS handshake from Bill's PC, 2026-12-18 17:57 UTC",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "An expired panel certificate would block or warn on customer logins and may push users to click through warnings.",
+      "how_to_fix": "Recheck panel.dreamhost.com on or after 2026-12-22; raise a finding to Medium if it has lapsed.",
+      "status": "Open"
+    },
+    {
+      "finding_id": "F-009",
+      "title": "No bug bounty; security reports go to the abuse mailbox",
+      "severity": "Low",
+      "label": "Verified",
+      "source": {
+        "check": "Live check: security.txt, 2026-12-18",
+        "checked_at": "2026-12-18T18:00:00Z"
+      },
+      "why_it_matters": "A general abuse inbox may slow handling of vulnerability reports.",
+      "how_to_fix": "Publish a vulnerability disclosure policy with a dedicated security contact.",
+      "status": "Open"
+    }
+  ],
+  "score": {
+    "raw": 39.0,
+    "coverage": 0.8718,
+    "capped": 39.0,
+    "band": "Poor",
+    "residual_risk": "Moderate",
+    "not_tested": [
+      "GOV-03",
+      "IAM-01"
+    ],
+    "domains": [],
+    "settings_version": "v1.2 defaults"
+  },
+  "screening": {
+    "hit": false,
+    "lists_checked": [
+      "Consolidated Screening List (trade.gov; includes OFAC SDN and BIS Entity List)",
+      "OFAC Sanctions List Search",
+      "FASCSA orders (SAM.gov / Federal Register)",
+      "BIS ICTS determinations",
+      "FCC Covered List"
+    ],
+    "names_searched": [
+      "DreamHost"
+    ],
+    "details": "No hit: Consolidated Screening List 'DreamHost' no result; OFAC SDN 3 fuzzy matches, none true. Checked 2026-12-18.",
+    "checked_at": "2026-12-18T18:30:00Z"
+  },
+  "recommendation": "Approve with conditions",
+  "sign_off": {
+    "reviewer": "Bill Davis",
+    "review_date": "2026-12-18",
+    "approver": "Bill Davis",
+    "decision": "Approve with conditions",
+    "reason": "Agrees with engine: breach disclosed and fixed; conditions on MFA, own backups, breach follow-up.",
+    "override": false,
+    "decision_date": "2026-12-18"
+  }
+}
