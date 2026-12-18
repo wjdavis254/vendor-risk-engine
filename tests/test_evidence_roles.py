@@ -1,4 +1,5 @@
 """Trust center evidence requests, NDAs by named signers, and named roles."""
+import copy
 import datetime as dt
 import json
 from pathlib import Path
@@ -179,25 +180,43 @@ def test_one_person_review_is_disclosed(rec, tmp_path):
     assert ONE_PERSON in "\n".join(p.text for p in Document(tmp_path / "b.docx").paragraphs)
 
 
-def test_trust_center_without_audit_report_is_flagged(rec, files, tmp_path):
+def _no_audit(rec):
+    rec = copy.deepcopy(rec)
+    for a in rec["answers"]:
+        if a["question_id"] == "GOV-02":
+            a["answer"], a["label"] = "No", "Verified"
+    return rec
+
+
+def test_moderate_vendor_without_audit_is_flagged_with_or_without_trust_center(rec, tmp_path):
     from docx import Document
     from vra.brief import write_brief_docx
-    rec = ev.set_trust_center(rec, found=True, url="https://trust.example.com", documents_listed=["Policy"])
-    assert ev.no_audit_flag(rec) == ev.NO_AUDIT_FLAG
-    write_brief_docx(rec, tmp_path / "b.docx")
+    bare = _no_audit(rec)  # GoDaddy is Moderate tier
+    assert ev.no_audit_flag(bare) == ev.NO_AUDIT_FLAG
+    tc = ev.set_trust_center(bare, found=True, url="https://trust.example.com", documents_listed=["Policy"])
+    assert ev.no_audit_flag(tc) == ev.NO_AUDIT_FLAG
+    write_brief_docx(tc, tmp_path / "b.docx")
     assert "Flag: " + ev.NO_AUDIT_FLAG in "\n".join(p.text for p in Document(tmp_path / "b.docx").paragraphs)
-    assert record.errors(rec) == []
+    assert record.errors(tc) == []
 
 
-def test_flag_clears_when_report_listed_or_obtained(rec, files):
-    listed = ev.set_trust_center(rec, found=True, documents_listed=["SOC 2 Type II"])
-    assert ev.no_audit_flag(listed) is None
-    rec = ev.set_trust_center(rec, found=True, documents_listed=[])
-    rec, _ = ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="ISO 27001 certificate",
+def test_flag_clears_when_report_listed_obtained_or_confirmed(rec, files):
+    bare = _no_audit(rec)
+    assert ev.no_audit_flag(ev.set_trust_center(bare, found=True, documents_listed=["SOC 2 Type II"])) is None
+    got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type="ISO 27001 certificate",
                          added_by="Ann Assessor", roles=ROLES)
-    assert ev.no_audit_flag(rec) is None
+    assert ev.no_audit_flag(got) is None
+    assert ev.no_audit_flag(rec) is None  # GoDaddy's ISO 27001 is confirmed in GOV-02
 
 
-def test_no_trust_center_is_not_this_flag(rec):
-    assert ev.no_audit_flag(ev.set_trust_center(rec, found=False)) is None
-    assert ev.no_audit_flag(rec) is None
+def test_low_tier_not_flagged(rec):
+    bare = _no_audit(rec)
+    bare["tiering"]["tier"] = "Low"
+    assert ev.no_audit_flag(bare) is None
+
+
+@pytest.mark.parametrize("slug,flagged", [("dreamhost", False), ("godaddy", False), ("microsoft365", False),
+                                          ("kaspersky", False), ("deepseek", True)])
+def test_pilots(slug, flagged):
+    r = record.load(FIX / f"{slug}-assessment-record-v1.2.json")
+    assert (ev.no_audit_flag(r) is not None) == flagged

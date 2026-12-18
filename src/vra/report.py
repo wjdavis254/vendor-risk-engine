@@ -50,13 +50,12 @@ def _pct(x: float | None) -> str:
 def _trust_center_text(rec: dict) -> str:
     from .evidence import audit_reports_available, no_audit_flag
     tc = rec.get("trust_center")
-    if not tc:
-        return "Not checked"
-    if not tc["found"]:
-        return "None found"
+    where = "Not checked" if not tc else ("None found" if not tc["found"] else tc.get("url", "Found"))
+    reports = audit_reports_available(rec)
     flag = no_audit_flag(rec)
-    reports = ", ".join(audit_reports_available(rec))
-    return (tc.get("url", "Found") + "; " + (f"FLAG: {flag}" if flag else f"audit reports: {reports}"))
+    if flag:
+        return f"{where}. FLAG: {flag} (no SOC 2 or ISO 27001 report found or obtained)"
+    return f"{where}. Independent audit: " + (", ".join(reports) if reports else "none found (Low tier, not flagged)")
 
 
 # ---------------------------------------------------------------- Word report
@@ -132,7 +131,7 @@ def write_docx(rec: dict, path: Path, settings: Settings = Settings()) -> None:
         ["Residual risk", r.residual_risk],
         ["Open findings", ", ".join(f"{s} {open_[s]}" for s in SEVERITIES)],
         ["Restricted-party screening", scr.get("details", "Not run")],
-        ["Trust center", _trust_center_text(rec)],
+        ["Trust center and independent audit", _trust_center_text(rec)],
         ["Engine recommendation", r.recommendation],
         ["Reassess by", rep.get("reassess_note") or rec.get("reassess_by", "")],
     ])

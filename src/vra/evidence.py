@@ -144,8 +144,9 @@ def verify_files(rec: dict, folder: Path) -> list[str]:
 
 
 AUDIT_TYPES = ("SOC 2 Type II", "SOC 2 Type I", "ISO 27001 certificate")
-NO_AUDIT_FLAG = ("No independent security audit: the vendor's trust center offers no SOC 2 or "
-                 "ISO 27001 report.")
+FLAG_TIERS = ("Moderate", "High", "Critical")
+AUDIT_QUESTION = "GOV-02"  # independent audit (SOC 2 or ISO 27001) in the last 12 months
+NO_AUDIT_FLAG = "No independent security audit is available for this vendor."
 
 
 def set_trust_center(rec: dict, *, found: bool, url: str | None = None,
@@ -161,14 +162,22 @@ def set_trust_center(rec: dict, *, found: bool, url: str | None = None,
 
 
 def audit_reports_available(rec: dict) -> list[str]:
-    """SOC 2 or ISO 27001 reports the trust center lists or that were obtained."""
+    """SOC 2 or ISO 27001 reports that the trust center lists, that were obtained,
+    or that the audit question confirms with audit evidence or a live check."""
     listed = set(rec.get("trust_center", {}).get("documents_listed", []))
     stored = {e["type"] for e in rec.get("evidence", [])}
-    return sorted((listed | stored) & set(AUDIT_TYPES))
+    found = sorted((listed | stored) & set(AUDIT_TYPES))
+    for a in rec.get("answers", []):
+        if (a["question_id"] == AUDIT_QUESTION and a["answer"] in ("Yes", "Partial")
+                and a["label"] in ("Audit evidence", "Verified")):
+            found.append(f"{AUDIT_QUESTION} answered {a['answer']} ({a['label']})")
+    return found
 
 
 def no_audit_flag(rec: dict) -> str | None:
-    """Board flag: a trust center exists but offers no SOC 2 or ISO 27001 report."""
-    if rec.get("trust_center", {}).get("found") and not audit_reports_available(rec):
+    """Board flag (decided 2026-12-18): Moderate tier and above, no SOC 2 or ISO 27001
+    report found or obtained, whether or not the vendor has a trust center.
+    Low tier is not flagged on the brief; the gap shows in the full report."""
+    if rec["tiering"]["tier"] in FLAG_TIERS and not audit_reports_available(rec):
         return NO_AUDIT_FLAG
     return None
