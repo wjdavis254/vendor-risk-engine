@@ -122,7 +122,9 @@ def _evidence(a: argparse.Namespace) -> int:
             elif a.ev_cmd == "add":
                 rec, eid = ev.add_file(rec, folder, file=Path(a.file), doc_type=a.type, added_by=a.by,
                                        roles=roles, request_id=a.request, period_start=a.period_start,
-                                       period_end=a.period_end, name=a.name)
+                                       period_end=a.period_end, name=a.name, scope=a.scope,
+                                       covers_service=None if a.covers_service is None
+                                       else a.covers_service == "yes")
                 print(f"{eid} stored" + (f"; {a.request} obtained" if a.request else ""))
             elif a.ev_cmd == "not-obtained":
                 rec = ev.not_obtained(rec, request_id=a.request, reason=a.reason, closed_by=a.by, roles=roles)
@@ -224,6 +226,9 @@ def main(argv: list[str] | None = None) -> int:
     ea.add_argument("--name")
     ea.add_argument("--period-start")
     ea.add_argument("--period-end")
+    ea.add_argument("--scope", help="what the audit covers, as its report states (audits only)")
+    ea.add_argument("--covers-service", choices=("yes", "no"),
+                    help="does the audit cover the service we use? (audits only)")
     eno = esub.add_parser("not-obtained", help="close a request with a reason")
     eno.add_argument("path")
     eno.add_argument("--request", required=True)

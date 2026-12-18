@@ -89,8 +89,13 @@ def record_nda(rec: dict, folder: Path, *, request_ids: list[str], signed_by: st
 
 def add_file(rec: dict, folder: Path, *, file: Path, doc_type: str, added_by: str, roles: dict,
              request_id: str | None = None, period_start: str | None = None,
-             period_end: str | None = None, name: str | None = None) -> tuple[dict, str]:
-    """Store a document in the assessment folder and add it to the record."""
+             period_end: str | None = None, name: str | None = None,
+             scope: str | None = None, covers_service: bool | None = None) -> tuple[dict, str]:
+    """Store a document in the assessment folder and add it to the record.
+
+    An independent audit (SOC 2, ISO 27001, FedRAMP, PCI DSS) must state its scope and
+    whether it covers the service we use: a narrow audit is not accepted as covering everything.
+    """
     require(roles, "assessor", added_by)
     if doc_type not in TYPES:
         raise EvidenceError(f"type must be one of: {', '.join(TYPES)}")
@@ -104,6 +109,10 @@ def add_file(rec: dict, folder: Path, *, file: Path, doc_type: str, added_by: st
         if r["access"] == "NDA" and "nda" not in r:
             raise EvidenceError(f"{request_id} is behind an NDA: record the signed NDA first (vra evidence nda)")
         nda = r["access"] == "NDA"
+    if doc_type in AUDIT_TYPES and (not (scope or "").strip() or covers_service is None):
+        raise EvidenceError(f"a {doc_type} needs its scope (--scope) and whether it covers the service "
+                            f"in scope (--covers-service yes|no)"
+                            + (". PCI DSS covers card-payment systems only." if doc_type.startswith("PCI") else ""))
     ev = rec.setdefault("evidence", [])
     eid = f"E{len(ev) + 1:02d}"
     item = {"evidence_id": eid, "name": name or file.stem, "type": doc_type, "sha256": sha256(file),
@@ -115,6 +124,10 @@ def add_file(rec: dict, folder: Path, *, file: Path, doc_type: str, added_by: st
         item["period_start"] = period_start
     if period_end:
         item["period_end"] = period_end
+    if scope:
+        item["scope"] = scope
+    if covers_service is not None:
+        item["covers_service"] = covers_service
     ev.append(item)
     if request_id:
         r = _req(rec, request_id)
@@ -169,13 +182,25 @@ def audit_reports_available(rec: dict) -> list[str]:
     """SOC 2 or ISO 27001 reports that the trust center lists, that were obtained,
     or that the audit question confirms with audit evidence or a live check."""
     listed = set(rec.get("trust_center", {}).get("documents_listed", []))
-    stored = {e["type"] for e in rec.get("evidence", [])}
+    stored = {e["type"] for e in rec.get("evidence", []) if e.get("covers_service", True)}
     found = sorted((listed | stored) & set(AUDIT_TYPES))
     for a in rec.get("answers", []):
         if (a["question_id"] == AUDIT_QUESTION and a["answer"] in ("Yes", "Partial")
                 and a["label"] in ("Audit evidence", "Verified")):
             found.append(f"{AUDIT_QUESTION} answered {a['answer']} ({a['label']})")
     return found
+
+
+def audit_evidence(rec: dict) -> list[dict]:
+    return [e for e in rec.get("evidence", []) if e["type"] in AUDIT_TYPES]
+
+
+def audits_needing_scope_check(rec: dict) -> bool:
+    """True when the approver must confirm audit scope."""
+    return bool(audit_evidence(rec) or any(
+        x in AUDIT_TYPES for x in rec.get("trust_center", {}).get("documents_listed", []))
+        or any(a["question_id"] == AUDIT_QUESTION and a["answer"] in ("Yes", "Partial")
+               and a["label"] in ("Audit evidence", "Verified") for a in rec.get("answers", [])))
 
 
 def no_audit_flag(rec: dict) -> str | None:

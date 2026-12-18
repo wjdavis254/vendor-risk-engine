@@ -50,7 +50,7 @@ def all_steps(rec):
 
 def test_steps_that_apply_depend_on_the_case():
     gd = unsigned("godaddy")  # Moderate, conditions, no High findings
-    assert all_steps(gd) == ["read-brief", "confirm-scope", "screening-current", "conditions-owned"]
+    assert all_steps(gd) == ["read-brief", "confirm-scope", "screening-current", "audit-scope", "conditions-owned"]
     ks = unsigned("kaspersky")  # Critical and High findings, Reject
     assert "review-high" in all_steps(ks) and "conditions-owned" not in all_steps(ks)
 

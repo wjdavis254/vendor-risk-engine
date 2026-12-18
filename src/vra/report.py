@@ -185,10 +185,14 @@ def write_docx(rec: dict, path: Path, settings: Settings = Settings()) -> None:
             note("Documents not obtained are a gap: the questions they would answer stay Not tested.")
     stored = [e for e in rec.get("evidence", []) if e.get("sha256")]
     if stored:
-        table(["ID", "Stored document", "Type", "Period", "NDA"],
+        table(["ID", "Stored document", "Type", "Period", "Scope", "Covers our service", "NDA"],
               [[e["evidence_id"], e["name"], e["type"],
                 f"{e.get('period_start', '')} to {e.get('period_end', '')}".strip(" to"),
+                e.get("scope", ""), {True: "Yes", False: "NO"}.get(e.get("covers_service"), ""),
                 "Yes" if e.get("nda") else "No"] for e in stored])
+        if any(e.get("covers_service") is False for e in stored):
+            note("An audit marked NO covers only part of the vendor and does not count as an "
+                 "independent audit of the service we use.")
 
     d.add_heading("6. Control scores by domain", 1)
     table(["Domain", "Score (0-100)", "Coverage"],

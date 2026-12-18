@@ -282,6 +282,14 @@
           "added_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "description": "What the audit covers, as the report states it."
+          },
+          "covers_service": {
+            "type": "boolean",
+            "description": "Assessor's confirmation that the audit covers the service in scope. Required for audit types."
           }
         }
       }

@@ -23,6 +23,9 @@ STEPS = (
      lambda rec, reco: True),
     ("evidence-reviewed", "Confirmed every trust center or vendor document was obtained and reviewed, or accepted the stated reason it was not.",
      lambda rec, reco: bool(rec.get("evidence_requests"))),
+    ("audit-scope", "Confirmed each independent audit (SOC 2, ISO 27001, FedRAMP, PCI DSS) covers the service we use, "
+                    "not only part of the vendor. PCI DSS covers card-payment systems only.",
+     lambda rec, reco: __import__("vra.evidence", fromlist=["x"]).audits_needing_scope_check(rec)),
     ("review-high", "Reviewed every Critical and High finding and its fix, agreed fix, or accepted risk.",
      lambda rec, reco: any(f["severity"] in ("Critical", "High") for f in rec.get("findings", []))),
     ("conditions-owned", "Agreed each condition and named an owner for it.",

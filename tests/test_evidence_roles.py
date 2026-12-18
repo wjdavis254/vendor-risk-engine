@@ -71,7 +71,8 @@ def test_full_trust_center_flow(rec, files):
                         signed_copy=files / "nda.pdf", roles=ROLES, expires="2029-12-18")
     rec, eid = ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="SOC 2 Type II",
                            added_by="Ann Assessor", roles=ROLES, request_id=rid,
-                           period_start="2026-01-01", period_end="2026-12-31")
+                           period_start="2026-01-01", period_end="2026-12-31",
+                           scope="Registrar and DNS platform", covers_service=True)
     req = rec["evidence_requests"][0]
     assert req["status"] == "Obtained" and req["evidence_ids"] == [eid] and req["nda"]["signed_by"] == "Lee Legal"
     item = rec["evidence"][-1]
@@ -84,7 +85,7 @@ def test_full_trust_center_flow(rec, files):
 
 def test_only_assessors_add_files(rec, files):
     with pytest.raises(RolesError):
-        ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="SOC 2 Type II", added_by="Bill Davis", roles=ROLES)
+        ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="Policy", added_by="Bill Davis", roles=ROLES)
 
 
 def test_not_obtained_needs_reason(rec):
@@ -148,7 +149,10 @@ def test_cli_end_to_end(tmp_path, rec, files):
     assert main(R + ["evidence", "nda", str(path), "--request", "REQ-01", "--signed-by", "Lee Legal",
                      "--signed-on", "2026-12-18", "--copy", str(files / "nda.pdf")]) == 0
     assert main(R + ["evidence", "add", str(path), str(files / "soc2.pdf"), "--type", "SOC 2 Type II",
-                     "--by", "Ann Assessor", "--request", "REQ-01"]) == 0
+                     "--by", "Ann Assessor", "--request", "REQ-01"]) == 1  # audit scope missing
+    assert main(R + ["evidence", "add", str(path), str(files / "soc2.pdf"), "--type", "SOC 2 Type II",
+                     "--by", "Ann Assessor", "--request", "REQ-01", "--scope", "Registrar and DNS",
+                     "--covers-service", "yes"]) == 0
     saved = record.load(path)
     assert saved["evidence_requests"][0]["status"] == "Obtained"
     assert (path.parent / saved["evidence"][-1]["file"]).is_file()
@@ -204,7 +208,7 @@ def test_flag_clears_when_report_listed_obtained_or_confirmed(rec, files):
     bare = _no_audit(rec)
     assert ev.no_audit_flag(ev.set_trust_center(bare, found=True, documents_listed=["SOC 2 Type II"])) is None
     got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type="ISO 27001 certificate",
-                         added_by="Ann Assessor", roles=ROLES)
+                         added_by="Ann Assessor", roles=ROLES, scope="Whole service", covers_service=True)
     assert ev.no_audit_flag(got) is None
     assert ev.no_audit_flag(rec) is None  # GoDaddy's ISO 27001 is confirmed in GOV-02
 
@@ -226,5 +230,29 @@ def test_pilots(slug, flagged):
 def test_fedramp_and_pci_count_as_audits(rec, files, doc):
     bare = _no_audit(rec)
     assert ev.no_audit_flag(ev.set_trust_center(bare, found=True, documents_listed=[doc])) is None
-    got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type=doc, added_by="Ann Assessor", roles=ROLES)
+    got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type=doc, added_by="Ann Assessor", roles=ROLES,
+                         scope="Hosting platform for the service", covers_service=True)
     assert ev.no_audit_flag(got) is None and record.errors(got) == []
+
+
+def test_audit_needs_scope_and_pci_hint(rec, files):
+    with pytest.raises(ev.EvidenceError, match="card-payment systems only"):
+        ev.add_file(rec, files, file=files / "soc2.pdf", doc_type="PCI DSS attestation",
+                    added_by="Ann Assessor", roles=ROLES)
+
+
+def test_narrow_audit_does_not_clear_flag(rec, files):
+    bare = _no_audit(rec)
+    got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type="PCI DSS attestation",
+                         added_by="Ann Assessor", roles=ROLES, scope="Card payment pages only",
+                         covers_service=False)
+    assert ev.no_audit_flag(got) == ev.NO_AUDIT_FLAG
+
+
+def test_approver_must_confirm_audit_scope(rec):
+    steps = [c["step"] for c in checklist(rec, rec["recommendation"]) if c["applies"]]
+    assert "audit-scope" in steps  # GoDaddy's ISO 27001 is confirmed in GOV-02
+    rec = tick(rec, [s for s in steps if s != "audit-scope"], rec["recommendation"])
+    with pytest.raises(SignOffError, match="audit-scope"):
+        decide(rec, decision="Approve with conditions", reason="ok", recommendation=rec["recommendation"],
+               residual_risk="Moderate", today=TODAY, roles=ROLES)

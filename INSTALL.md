@@ -53,7 +53,8 @@ Covered in the Phase 2 plan, milestone 7: create the Third-Party Risk site, regi
 4. **NDA.** For documents behind an NDA, the named NDA signer reviews and accepts the NDA on the vendor's site. The assessor then records it with the signed copy:
    `vra --roles <file> evidence nda <record> --request REQ-01 --signed-by "<NDA signer>" --signed-on YYYY-MM-DD --copy <signed NDA file>`
 5. **Upload.** Download each document and add it; the engine stores a copy and its fingerprint so every quote can be checked:
-   `vra --roles <file> evidence add <record> <file> --type "SOC 2 Type II" --by "<assessor>" --request REQ-01 --period-start ... --period-end ...`
+   `vra --roles <file> evidence add <record> <file> --type "SOC 2 Type II" --by "<assessor>" --request REQ-01 --period-start ... --period-end ... --scope "<what the report says it covers>" --covers-service yes|no`
+   **Audit scope is required** for SOC 2, ISO 27001, FedRAMP and PCI DSS. Read the scope section of the report and record whether it covers the service we use. A narrow audit (for example PCI DSS, which covers card-payment systems only, or a SOC 2 of one product line) must be marked `--covers-service no`; it then does not count as an independent audit of our service.
 6. If a document cannot be obtained, close the request with the reason (it stays a gap in the report):
    `vra --roles <file> evidence not-obtained <record> --request REQ-02 --reason "Customers only" --by "<assessor>"`
 7. `vra report <record>` writes the full report, workbook, JSON record and board brief (marked DRAFT).
@@ -65,7 +66,7 @@ Covered in the Phase 2 plan, milestone 7: create the Third-Party Risk site, regi
 **Approver**
 
 9. `vra signoff <record>` shows the checklist. Each step that applies must be ticked (`--tick STEP` or `--interactive`):
-   read the brief and findings; confirm scope and tier; confirm screening in the last 30 days; confirm every requested document was obtained and reviewed, or accept the reason it was not; review every Critical and High finding; agree each condition and its owner; a second approver for Critical tier.
+   read the brief and findings; confirm scope and tier; confirm screening in the last 30 days; confirm each independent audit covers the service we use (not only part of the vendor); confirm every requested document was obtained and reviewed, or accept the reason it was not; review every Critical and High finding; agree each condition and its owner; a second approver for Critical tier.
 10. `vra --roles <file> signoff <record> --decision "..." --reason "..."`. The engine refuses if any step is open, any evidence request is still open, screening is stale, the approver is not named in the roles file, or a prohibited-party Reject is overridden without written legal advice. Write the reason for a board reader: it prints on the brief.
 11. Run `vra report <record>` again: the board brief loses its DRAFT mark.
 
