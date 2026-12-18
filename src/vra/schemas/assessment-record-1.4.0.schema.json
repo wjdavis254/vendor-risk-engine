@@ -236,6 +236,8 @@
               "Insurance certificate",
               "Questionnaire",
               "Bridge letter",
+              "FedRAMP authorization",
+              "PCI DSS attestation",
               "Other"
             ]
           },

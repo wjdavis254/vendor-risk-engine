@@ -16,7 +16,8 @@ from .roles import require
 
 ACCESS = ("Public", "Sign-in", "NDA")
 TYPES = ("SOC 2 Type II", "SOC 2 Type I", "ISO 27001 certificate", "Statement of Applicability",
-         "Pen test summary", "Policy", "Insurance certificate", "Questionnaire", "Bridge letter", "Other")
+         "Pen test summary", "Policy", "Insurance certificate", "Questionnaire", "Bridge letter",
+         "FedRAMP authorization", "PCI DSS attestation", "Other")
 
 
 class EvidenceError(ValueError):
@@ -143,10 +144,13 @@ def verify_files(rec: dict, folder: Path) -> list[str]:
     return bad
 
 
-AUDIT_TYPES = ("SOC 2 Type II", "SOC 2 Type I", "ISO 27001 certificate")
+# Independent audits that count (Bill, 2026-12-18): SOC 2, ISO 27001, FedRAMP, PCI DSS.
+# PCI DSS covers card-payment systems only; the report states each audit's scope.
+AUDIT_TYPES = ("SOC 2 Type II", "SOC 2 Type I", "ISO 27001 certificate",
+               "FedRAMP authorization", "PCI DSS attestation")
 FLAG_TIERS = ("Moderate", "High", "Critical")
 AUDIT_QUESTION = "GOV-02"  # independent audit (SOC 2 or ISO 27001) in the last 12 months
-NO_AUDIT_FLAG = "No independent security audit is available for this vendor."
+NO_AUDIT_FLAG = "No independent security audit is available for this vendor."  # board wording
 
 
 def set_trust_center(rec: dict, *, found: bool, url: str | None = None,
@@ -175,8 +179,8 @@ def audit_reports_available(rec: dict) -> list[str]:
 
 
 def no_audit_flag(rec: dict) -> str | None:
-    """Board flag (decided 2026-12-18): Moderate tier and above, no SOC 2 or ISO 27001
-    report found or obtained, whether or not the vendor has a trust center.
+    """Board flag (decided 2026-12-18): Moderate tier and above, no SOC 2, ISO 27001,
+    FedRAMP or PCI DSS audit found or obtained, whether or not the vendor has a trust center.
     Low tier is not flagged on the brief; the gap shows in the full report."""
     if rec["tiering"]["tier"] in FLAG_TIERS and not audit_reports_available(rec):
         return NO_AUDIT_FLAG

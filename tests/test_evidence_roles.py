@@ -220,3 +220,11 @@ def test_low_tier_not_flagged(rec):
 def test_pilots(slug, flagged):
     r = record.load(FIX / f"{slug}-assessment-record-v1.2.json")
     assert (ev.no_audit_flag(r) is not None) == flagged
+
+
+@pytest.mark.parametrize("doc", ["FedRAMP authorization", "PCI DSS attestation"])
+def test_fedramp_and_pci_count_as_audits(rec, files, doc):
+    bare = _no_audit(rec)
+    assert ev.no_audit_flag(ev.set_trust_center(bare, found=True, documents_listed=[doc])) is None
+    got, _ = ev.add_file(bare, files, file=files / "soc2.pdf", doc_type=doc, added_by="Ann Assessor", roles=ROLES)
+    assert ev.no_audit_flag(got) is None and record.errors(got) == []

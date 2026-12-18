@@ -54,7 +54,7 @@ def _trust_center_text(rec: dict) -> str:
     reports = audit_reports_available(rec)
     flag = no_audit_flag(rec)
     if flag:
-        return f"{where}. FLAG: {flag} (no SOC 2 or ISO 27001 report found or obtained)"
+        return f"{where}. FLAG: {flag} (no SOC 2, ISO 27001, FedRAMP or PCI DSS audit found or obtained)"
     return f"{where}. Independent audit: " + (", ".join(reports) if reports else "none found (Low tier, not flagged)")
 
 
